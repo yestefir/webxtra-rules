@@ -31,10 +31,21 @@ reviewed. Even a covered one is a reason to upgrade the application.
 - If the application version is unknown, a protection applies.
 - A protection is listed only when the advisory text supports it.
 
+## Testing
+
+CI builds the engine and replays `tests/requests.yaml` and the examples in each
+`protections.yaml` against it; a release is signed only if that passes. Locally:
+
+```sh
+python scripts/test_engine.py path/to/waf
+```
+
+Response rules are only compiled, not exercised.
+
 ## Releasing
 
 Push a tag `v<number>`, higher than the last one, on a commit of `main`.
-GitHub Actions validates, signs `bundle.json` with the Ed25519 key kept in the
+GitHub Actions tests, waits for approval, signs `bundle.json` with the Ed25519 key kept in the
 `release` environment and publishes it. `signing.pub` is the public half; the
 engine has it built in. Anyone who can push a tag here can publish rules, so
 protect the account accordingly.

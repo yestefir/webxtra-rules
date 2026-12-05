@@ -1,0 +1,24 @@
+# Requests replayed against the engine with rules/general loaded.
+# Add an `allow` case for every false positive that gets fixed.
+block:
+  - {path: "/?id=1%20UNION%20SELECT%20password%20FROM%20users"}
+  - {path: "/?id=1%27%20OR%20%271%27%3D%271"}
+  - {path: "/?id=1%3B%20DROP%20TABLE%20users"}
+  - {path: "/?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E"}
+  - {path: "/?q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E"}
+  - {path: "/?file=..%2F..%2F..%2Fetc%2Fpasswd"}
+  - {method: POST, path: /search, headers: {content-type: application/x-www-form-urlencoded}, body: "q=1+union+select+1,2,3"}
+  - {path: /, headers: {user-agent: sqlmap/1.8}}
+  - {path: /, headers: {user-agent: Nikto/2.5}}
+allow:
+  - {path: /}
+  - {path: "/search?q=select+a+plan+from+the+union"}
+  - {path: "/search?q=drop+table+lamp"}
+  - {path: "/search?q=rock%20%26%20roll"}
+  - {path: "/blog/how-to-write-a-script"}
+  - {path: "/?name=O%27Brien"}
+  - {path: "/assets/app.min.js?v=1.2.3"}
+  - {path: "/?next=%2Faccount%2Forders"}
+  - {method: POST, path: /contact, headers: {content-type: application/json}, body: '{"message":"We would like to order 2 or 3 units. Thanks; select the best option."}'}
+  - {path: /, headers: {user-agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}}
+  - {path: /robots.txt, headers: {user-agent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}}

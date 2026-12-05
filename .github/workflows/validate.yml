@@ -1,16 +1,32 @@
 name: validate
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_call:
 permissions:
   contents: read
+env:
+  # The engine the rules are tested with. Raise it together with engine changes.
+  ENGINE_REF: 5557073d55b5610667e931184e16780acfe02c54
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: yestefir/webxtra
+          ref: ${{ env.ENGINE_REF }}
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install pyyaml==6.0.2
       - run: python scripts/validate.py
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the engine
+        working-directory: engine/apps/engine
+        run: cargo build --locked --bin waf
+      - run: python scripts/test_engine.py engine/apps/engine/target/debug/waf
