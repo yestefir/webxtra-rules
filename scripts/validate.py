@@ -1,0 +1,52 @@
+"""Structural checks. Engine behaviour is not exercised here."""
+import json
+import pathlib
+import sys
+
+import yaml
+
+root = pathlib.Path(__file__).resolve().parent.parent
+errors = []
+
+
+def load(name):
+    text = (root / name).read_text(encoding="utf-8")
+    return json.loads(text) if name.endswith(".json") else yaml.safe_load(text)
+
+
+manifest = load("manifest.yaml")
+seen = set()
+for name in manifest["rules"]:
+    doc = load(name)
+    if doc.get("version") != 1 or doc.get("kind") not in {"request", "response", "user_agents"}:
+        errors.append(f"{name}: bad version or kind")
+    for rule in doc.get("patterns") or []:
+        missing = [k for k in ("name", "category", "severity", "pattern") if not rule.get(k)]
+        if missing:
+            errors.append(f"{name}: {rule.get('name')}: missing {missing}")
+        if rule.get("name") in seen:
+            errors.append(f"{name}: duplicate rule {rule['name']}")
+        seen.add(rule.get("name"))
+
+known = set()
+for name in manifest["advisories"]:
+    for item in load(name)["advisories"]:
+        known.add(item["id"])
+        if not item["affected"]:
+            errors.append(f"{name}: {item['id']}: no affected range")
+
+for name in manifest["protections"]:
+    doc = load(name)
+    for entry in doc["protections"]:
+        label = f"{name}: {entry['advisory']}"
+        if entry["advisory"] not in known:
+            errors.append(f"{label}: unknown advisory")
+        if entry["coverage"] not in {"full", "partial"}:
+            errors.append(f"{label}: bad coverage")
+        if not entry["checks"] or set(entry["checks"]) - set(doc["engine_checks"]):
+            errors.append(f"{label}: unknown check")
+        if not (entry.get("tests", {}).get("block") and entry["tests"].get("allow")):
+            errors.append(f"{label}: needs block and allow examples")
+
+print("\n".join(errors) or f"ok: {len(seen)} rules, {len(known)} advisories")
+sys.exit(bool(errors))

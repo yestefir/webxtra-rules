@@ -1,0 +1,42 @@
+# Webxtra WAF rules
+
+Detection rules and vulnerability data for
+[Webxtra WAF](https://github.com/yestefir/webxtra).
+
+> **Status: draft.** The engine does not download this repository yet; it uses
+> the rules shipped with it. Releases are not signed yet. Do not feed a
+> production WAF from the default branch.
+
+## Contents
+
+| Path | Content | Maintained |
+|---|---|---|
+| `rules/` | Request, response and user agent patterns | By hand |
+| `advisories/` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
+| `protections/` | Which advisories the WAF mitigates, how far, with example requests | By hand |
+| `manifest.yaml` | Format version and file list | By hand |
+
+An advisory without an entry in `protections/` is **not covered**. Even a covered
+one is a reason to upgrade the application.
+
+## Principles
+
+- Data only. Nothing in this repository is executed by the WAF.
+- No working exploits. Examples are the smallest harmless request that shows
+  what a check matches.
+- If the application version is unknown, a protection applies.
+- A protection is listed only when the advisory text supports it.
+
+## Contributing
+
+```sh
+python scripts/validate.py          # needs PyYAML
+python scripts/sync_advisories.py   # needs an authenticated gh
+```
+
+The validation checks structure and references. It does not run the examples
+against the engine.
+
+## License
+
+See [LICENSE](LICENSE). Advisory data keeps its own license, CC BY 4.0.

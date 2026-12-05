@@ -1,0 +1,37 @@
+# Which advisories a WAF can act on. An advisory that is not listed here has NO
+# protection: upgrade the application.
+#
+# coverage: full    - the known attack cannot pass the WAF
+#           partial - narrows the attack surface; upgrading is still required
+package: next
+
+# Checks implemented in the engine. This file can only refer to them.
+engine_checks:
+  - nextjs-internal-header
+  - nextjs-development-endpoint
+  - nextjs-unexpected-request-body
+  - nextjs-image-private-target
+  - nextjs-action-body-too-large
+
+protections:
+  - advisory: GHSA-f82v-jwr5-mffw
+    coverage: full
+    checks: [nextjs-internal-header]
+    notes: The advisory's workaround is to stop x-middleware-subrequest from reaching the application.
+    tests:
+      block:
+        - {method: GET, path: /, headers: {x-middleware-subrequest: middleware}}
+      allow:
+        - {method: GET, path: /}
+
+  - advisory: GHSA-4c39-4ccg-62r3
+    coverage: partial
+    checks: [nextjs-action-body-too-large]
+    notes: >-
+      Limits requests that carry a Next-Action header. The advisory asks for at
+      most 5 MiB; keep max_action_bytes at or below that.
+    tests:
+      block:
+        - {method: POST, path: /, headers: {next-action: example}, body_bytes: 6291456}
+      allow:
+        - {method: POST, path: /, headers: {next-action: example}, body_bytes: 1024}

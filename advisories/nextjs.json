@@ -1,0 +1,1598 @@
+{
+  "package": "next",
+  "ecosystem": "npm",
+  "advisories": [
+    {
+      "id": "GHSA-vvgp-ww4w-46vf",
+      "cve": "CVE-2026-119350",
+      "severity": "medium",
+      "published": "2026-11-19",
+      "summary": "Next.js: Cache poisoning of shared fallback shells in Cache Components via request-supplied placeholder route params",
+      "url": "https://github.com/advisories/GHSA-vvgp-ww4w-46vf",
+      "affected": [
+        {
+          "range": ">= 16.4.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-rhh4-g77r-r9qj",
+      "cve": "CVE-2026-119349",
+      "severity": "medium",
+      "published": "2026-11-19",
+      "summary": "Next.js: Cross-user cache disclosure and poisoning in Next.js use cache with binary arguments",
+      "url": "https://github.com/advisories/GHSA-rhh4-g77r-r9qj",
+      "affected": [
+        {
+          "range": ">= 16.0.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-pc58-hwjq-p385",
+      "cve": "CVE-2026-119348",
+      "severity": "medium",
+      "published": "2026-11-19",
+      "summary": "Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses",
+      "url": "https://github.com/advisories/GHSA-pc58-hwjq-p385",
+      "affected": [
+        {
+          "range": ">= 16.0.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        },
+        {
+          "range": "<= 15.5.28",
+          "fixed": "15.5.29"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-f3mh-rxg3-f5g2",
+      "cve": "CVE-2026-119346",
+      "severity": "medium",
+      "published": "2026-11-19",
+      "summary": "Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes",
+      "url": "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+      "affected": [
+        {
+          "range": ">= 15.0.0, <= 15.5.28",
+          "fixed": "15.5.29"
+        },
+        {
+          "range": ">= 16.0.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-7qx7-33qx-rqx2",
+      "cve": "CVE-2026-119347",
+      "severity": "medium",
+      "published": "2026-11-19",
+      "summary": "Next.js: SVG rejection bypass in the image optimization",
+      "url": "https://github.com/advisories/GHSA-7qx7-33qx-rqx2",
+      "affected": [
+        {
+          "range": ">= 15.0.0, <= 15.5.28",
+          "fixed": "15.5.29"
+        },
+        {
+          "range": ">= 16.0.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vc7v-qv4w-wrv8",
+      "cve": "CVE-2026-119351",
+      "severity": "medium",
+      "published": "2026-11-17",
+      "summary": "Next.js: Cache leak across root param values in nested 'use cache' functions via delayed inner stream metadata",
+      "url": "https://github.com/advisories/GHSA-vc7v-qv4w-wrv8",
+      "affected": [
+        {
+          "range": ">= 16.2.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-mfr8-8qww-v76h",
+      "cve": "CVE-2026-119790",
+      "severity": "medium",
+      "published": "2026-11-16",
+      "summary": "Next.js: Information disclosure across root params when a 'use cache' function is called through unstable_cache()",
+      "url": "https://github.com/advisories/GHSA-mfr8-8qww-v76h",
+      "affected": [
+        {
+          "range": ">= 16.3.0, <= 16.4.4",
+          "fixed": "16.4.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-p3m5-59mp-jv5r",
+      "cve": "CVE-2026-94482",
+      "severity": "high",
+      "published": "2026-10-22",
+      "summary": "Next.js: Denial of Service in App Router using Server Actions",
+      "url": "https://github.com/advisories/GHSA-p3m5-59mp-jv5r",
+      "affected": [
+        {
+          "range": ">= 13.0.0, <= 15.5.27",
+          "fixed": "15.5.28"
+        },
+        {
+          "range": ">= 16.0.0, <= 16.4.0",
+          "fixed": "16.4.1"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-h694-7cp9-m8p3",
+      "cve": "CVE-2026-103004",
+      "severity": "medium",
+      "published": "2026-10-22",
+      "summary": "next.js cache leak across root param values in nested 'use cache' functions",
+      "url": "https://github.com/advisories/GHSA-h694-7cp9-m8p3",
+      "affected": [
+        {
+          "range": ">= 16.3.0, < 16.3.8",
+          "fixed": "16.3.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-673q-mjm6-r5xr",
+      "cve": null,
+      "severity": "critical",
+      "published": "2026-10-22",
+      "summary": "Next.js: Unauthenticated Remote Code Execution in `use cache` functions returning typed arrays",
+      "url": "https://github.com/advisories/GHSA-673q-mjm6-r5xr",
+      "affected": [
+        {
+          "range": ">= 16.0.0, <= 16.4.0",
+          "fixed": "16.4.1"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-2464-fhr4-w9xw",
+      "cve": null,
+      "severity": "critical",
+      "published": "2026-10-22",
+      "summary": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used",
+      "url": "https://github.com/advisories/GHSA-2464-fhr4-w9xw",
+      "affected": [
+        {
+          "range": ">= 10.0.0, <= 15.5.27",
+          "fixed": "15.5.28"
+        },
+        {
+          "range": ">= 16.0.0, <= 16.4.0",
+          "fixed": "16.4.1"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-mcj8-r9mp-w47p",
+      "cve": "CVE-2026-94484",
+      "severity": "medium",
+      "published": "2026-10-07",
+      "summary": "Next.js has cache poisoning in SSG/ISR rendering that leads to cross-user content substitution and persistent denial of service",
+      "url": "https://github.com/advisories/GHSA-mcj8-r9mp-w47p",
+      "affected": [
+        {
+          "range": ">= 16.0.0, < 16.3.8",
+          "fixed": "16.3.8"
+        },
+        {
+          "range": ">= 15.0.0, < 15.5.27",
+          "fixed": "15.5.27"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-f87g-xv8r-7p7x",
+      "cve": "CVE-2026-94485",
+      "severity": "medium",
+      "published": "2026-10-07",
+      "summary": "Next.js has information disclosure in App Router metadata image routes via dynamicParams bypass",
+      "url": "https://github.com/advisories/GHSA-f87g-xv8r-7p7x",
+      "affected": [
+        {
+          "range": ">= 16.0.0, < 16.3.8",
+          "fixed": "16.3.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-cjq9-62q9-8jv4",
+      "cve": "CVE-2026-94483",
+      "severity": "high",
+      "published": "2026-10-07",
+      "summary": "Next.js has Server-Side Request Forgery in Image Optimization",
+      "url": "https://github.com/advisories/GHSA-cjq9-62q9-8jv4",
+      "affected": [
+        {
+          "range": ">= 16.0.0, < 16.3.8",
+          "fixed": "16.3.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-4jqv-mc3x-m676",
+      "cve": "CVE-2026-94543",
+      "severity": "medium",
+      "published": "2026-10-07",
+      "summary": "Next.js has cache poisoning of SSG and ISR pages in self-hosted applications",
+      "url": "https://github.com/advisories/GHSA-4jqv-mc3x-m676",
+      "affected": [
+        {
+          "range": ">= 15.0.0, < 15.5.27",
+          "fixed": "15.5.27"
+        },
+        {
+          "range": ">= 16.0.0, < 16.3.8",
+          "fixed": "16.3.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3w37-wq28-93x7",
+      "cve": "CVE-2026-94544",
+      "severity": "medium",
+      "published": "2026-10-07",
+      "summary": "Next.js: Pending `use cache` fill can leak Draft Mode content into regular responses and persisted pages",
+      "url": "https://github.com/advisories/GHSA-3w37-wq28-93x7",
+      "affected": [
+        {
+          "range": ">= 16.3.0, < 16.3.8",
+          "fixed": "16.3.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-39w2-rjm5-chcv",
+      "cve": "CVE-2026-94486",
+      "severity": "low",
+      "published": "2026-10-07",
+      "summary": "Next.js has information disclosure in development server's Model Context Protocol endpoint",
+      "url": "https://github.com/advisories/GHSA-39w2-rjm5-chcv",
+      "affected": [
+        {
+          "range": ">= 16.0.0, < 16.3.8",
+          "fixed": "16.3.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vcvr-r3jv-pc5j",
+      "cve": null,
+      "severity": "critical",
+      "published": "2026-09-30",
+      "summary": "Next.js: Remote Code Execution in next/og ImageResponse",
+      "url": "https://github.com/advisories/GHSA-vcvr-r3jv-pc5j",
+      "affected": [
+        {
+          "range": ">= 16.2.0, < 16.3.6",
+          "fixed": "16.3.6"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-p293-qw3h-jr36",
+      "cve": "CVE-2026-75604",
+      "severity": "critical",
+      "published": "2026-09-08",
+      "summary": "Next.js: Unauthenticated Remote Code Execution on windows-hosted servers",
+      "url": "https://github.com/advisories/GHSA-p293-qw3h-jr36",
+      "affected": [
+        {
+          "range": ">= 13.4.0, < 15.5.24",
+          "fixed": "15.5.24"
+        },
+        {
+          "range": ">= 16.0.0, < 16.3.3",
+          "fixed": "16.3.3"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-2xp9-vwfh-vxw4",
+      "cve": null,
+      "severity": "critical",
+      "published": "2026-09-08",
+      "summary": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when AVIF files are used",
+      "url": "https://github.com/advisories/GHSA-2xp9-vwfh-vxw4",
+      "affected": [
+        {
+          "range": ">= 10.0.0, < 15.5.24",
+          "fixed": "15.5.24"
+        },
+        {
+          "range": ">= 16.0.0, < 16.3.3",
+          "fixed": "16.3.3"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-q8wf-6r8g-63ch",
+      "cve": "CVE-2026-64644",
+      "severity": "medium",
+      "published": "2026-07-22",
+      "summary": "Next.js: Denial of Service in the Image Optimization API using SVGs",
+      "url": "https://github.com/advisories/GHSA-q8wf-6r8g-63ch",
+      "affected": [
+        {
+          "range": ">= 15.5.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-p9j2-gv94-2wf4",
+      "cve": "CVE-2026-64645",
+      "severity": "high",
+      "published": "2026-07-22",
+      "summary": "Next.js: Server-Side Request Forgery in rewrites via attacker-controlled destination hostname",
+      "url": "https://github.com/advisories/GHSA-p9j2-gv94-2wf4",
+      "affected": [
+        {
+          "range": ">= 12.0.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-m99w-x7hq-7vfj",
+      "cve": "CVE-2026-64641",
+      "severity": "high",
+      "published": "2026-07-22",
+      "summary": "Next.js: Denial of Service in App Router using Server Actions",
+      "url": "https://github.com/advisories/GHSA-m99w-x7hq-7vfj",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-955p-x3mx-jcvp",
+      "cve": "CVE-2026-64643",
+      "severity": "medium",
+      "published": "2026-07-22",
+      "summary": "Next.js: Unauthenticated disclosure of internal Server Function endpoints",
+      "url": "https://github.com/advisories/GHSA-955p-x3mx-jcvp",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-89xv-2m56-2m9x",
+      "cve": "CVE-2026-64649",
+      "severity": "high",
+      "published": "2026-07-22",
+      "summary": "Next.js: Server-Side Request Forgery in Server Actions on custom servers",
+      "url": "https://github.com/advisories/GHSA-89xv-2m56-2m9x",
+      "affected": [
+        {
+          "range": ">= 14.1.1, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-6gpp-xcg3-4w24",
+      "cve": "CVE-2026-64642",
+      "severity": "high",
+      "published": "2026-07-22",
+      "summary": "Next.js: Middleware / Proxy bypass in App Router applications using Turbopack and single locale",
+      "url": "https://github.com/advisories/GHSA-6gpp-xcg3-4w24",
+      "affected": [
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-68g3-v927-f742",
+      "cve": "CVE-2026-64648",
+      "severity": "medium",
+      "published": "2026-07-22",
+      "summary": "Next.js: Cache confusion of response bodies for requests with bodies",
+      "url": "https://github.com/advisories/GHSA-68g3-v927-f742",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-4c39-4ccg-62r3",
+      "cve": "CVE-2026-64646",
+      "severity": "medium",
+      "published": "2026-07-22",
+      "summary": "Next.js: Unbounded Server Action payload in Edge runtime",
+      "url": "https://github.com/advisories/GHSA-4c39-4ccg-62r3",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-4633-3j49-mh5q",
+      "cve": "CVE-2026-64647",
+      "severity": "medium",
+      "published": "2026-07-22",
+      "summary": "Next.js: Cache confusion of response bodies for requests with bodies containing invalid UTF-8 byte sequences",
+      "url": "https://github.com/advisories/GHSA-4633-3j49-mh5q",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.21",
+          "fixed": "15.5.21"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.11",
+          "fixed": "16.2.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-wfc6-r584-vfw7",
+      "cve": "CVE-2026-44576",
+      "severity": "medium",
+      "published": "2026-05-11",
+      "summary": "Next.js vulnerable to cache poisoning in React Server Component responses",
+      "url": "https://github.com/advisories/GHSA-wfc6-r584-vfw7",
+      "affected": [
+        {
+          "range": ">= 14.2.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vfv6-92ff-j949",
+      "cve": "CVE-2026-44582",
+      "severity": "low",
+      "published": "2026-05-11",
+      "summary": "Next.js vulnerable to cache poisoning via collisions in React Server Component cache-busting",
+      "url": "https://github.com/advisories/GHSA-vfv6-92ff-j949",
+      "affected": [
+        {
+          "range": ">= 13.4.6, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-mg66-mrh9-m8jx",
+      "cve": "CVE-2026-44579",
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js vulnerable to Denial of Service via connection exhaustion in applications using Cache Components",
+      "url": "https://github.com/advisories/GHSA-mg66-mrh9-m8jx",
+      "affected": [
+        {
+          "range": ">= 15.0.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-h64f-5h5j-jqjh",
+      "cve": "CVE-2026-44577",
+      "severity": "medium",
+      "published": "2026-05-11",
+      "summary": "Next.js has a Denial of Service in the Image Optimization API",
+      "url": "https://github.com/advisories/GHSA-h64f-5h5j-jqjh",
+      "affected": [
+        {
+          "range": ">= 10.0.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-gx5p-jg67-6x7h",
+      "cve": "CVE-2026-44580",
+      "severity": "medium",
+      "published": "2026-05-11",
+      "summary": "Next.js has cross-site scripting in beforeInteractive scripts with untrusted input",
+      "url": "https://github.com/advisories/GHSA-gx5p-jg67-6x7h",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-ffhc-5mcf-pf4q",
+      "cve": "CVE-2026-44581",
+      "severity": "medium",
+      "published": "2026-05-11",
+      "summary": "Next.js vulnerable to cross-site scripting in App Router applications using CSP nonces",
+      "url": "https://github.com/advisories/GHSA-ffhc-5mcf-pf4q",
+      "affected": [
+        {
+          "range": ">= 13.4.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-c4j6-fc7j-m34r",
+      "cve": "CVE-2026-44578",
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js vulnerable to server-side request forgery in applications using WebSocket upgrades",
+      "url": "https://github.com/advisories/GHSA-c4j6-fc7j-m34r",
+      "affected": [
+        {
+          "range": ">= 13.4.13, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-8h8q-6873-q5fj",
+      "cve": null,
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js Vulnerable to Denial of Service with Server Components",
+      "url": "https://github.com/advisories/GHSA-8h8q-6873-q5fj",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-492v-c6pp-mqqv",
+      "cve": "CVE-2026-44574",
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js has a Middleware / Proxy bypass through dynamic route parameter injection",
+      "url": "https://github.com/advisories/GHSA-492v-c6pp-mqqv",
+      "affected": [
+        {
+          "range": ">= 15.4.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3g8h-86w9-wvmq",
+      "cve": "CVE-2026-44572",
+      "severity": "low",
+      "published": "2026-05-11",
+      "summary": "Next.js's Middleware / Proxy redirects can be cache-poisoned",
+      "url": "https://github.com/advisories/GHSA-3g8h-86w9-wvmq",
+      "affected": [
+        {
+          "range": ">= 12.2.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-36qx-fr4f-26g5",
+      "cve": "CVE-2026-44573",
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js has a Middleware / Proxy bypass in Pages Router applications using i18n",
+      "url": "https://github.com/advisories/GHSA-36qx-fr4f-26g5",
+      "affected": [
+        {
+          "range": ">= 12.2.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-26hh-7cqf-hhc6",
+      "cve": "CVE-2026-45109",
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js has a Middleware / Proxy bypass in App Router applications via segment-prefetch routes - Incomplete Fix Follow-Up",
+      "url": "https://github.com/advisories/GHSA-26hh-7cqf-hhc6",
+      "affected": [
+        {
+          "range": ">= 15.2.0, < 15.5.18",
+          "fixed": "15.5.18"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.6",
+          "fixed": "16.2.6"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-267c-6grr-h53f",
+      "cve": "CVE-2026-44575",
+      "severity": "high",
+      "published": "2026-05-11",
+      "summary": "Next.js has a Middleware / Proxy bypass in App Router applications via segment-prefetch routes",
+      "url": "https://github.com/advisories/GHSA-267c-6grr-h53f",
+      "affected": [
+        {
+          "range": ">= 15.2.0, < 15.5.16",
+          "fixed": "15.5.16"
+        },
+        {
+          "range": ">= 16.0.0, < 16.2.5",
+          "fixed": "16.2.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-q4gf-8mx6-v5v3",
+      "cve": null,
+      "severity": "high",
+      "published": "2026-04-10",
+      "summary": "Next.js has a Denial of Service with Server Components",
+      "url": "https://github.com/advisories/GHSA-q4gf-8mx6-v5v3",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.5.15",
+          "fixed": "15.5.15"
+        },
+        {
+          "range": ">= 16.0.0-beta.0, < 16.2.3",
+          "fixed": "16.2.3"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-mq59-m269-xvcx",
+      "cve": "CVE-2026-27978",
+      "severity": "medium",
+      "published": "2026-03-17",
+      "summary": "Next.js: null origin can bypass Server Actions CSRF checks",
+      "url": "https://github.com/advisories/GHSA-mq59-m269-xvcx",
+      "affected": [
+        {
+          "range": ">= 16.0.1, < 16.1.7",
+          "fixed": "16.1.7"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-jcc7-9wpm-mj36",
+      "cve": "CVE-2026-27977",
+      "severity": "low",
+      "published": "2026-03-17",
+      "summary": "Next.js: null origin can bypass dev HMR websocket CSRF checks",
+      "url": "https://github.com/advisories/GHSA-jcc7-9wpm-mj36",
+      "affected": [
+        {
+          "range": ">= 16.0.1, < 16.1.7",
+          "fixed": "16.1.7"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-h27x-g6w4-24gq",
+      "cve": "CVE-2026-27979",
+      "severity": "medium",
+      "published": "2026-03-17",
+      "summary": "Next.js: Unbounded postponed resume buffering can lead to DoS",
+      "url": "https://github.com/advisories/GHSA-h27x-g6w4-24gq",
+      "affected": [
+        {
+          "range": ">= 16.0.1, < 16.1.7",
+          "fixed": "16.1.7"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-ggv3-7p47-pfv8",
+      "cve": "CVE-2026-29057",
+      "severity": "medium",
+      "published": "2026-03-17",
+      "summary": "Next.js: HTTP request smuggling in rewrites",
+      "url": "https://github.com/advisories/GHSA-ggv3-7p47-pfv8",
+      "affected": [
+        {
+          "range": ">= 16.0.0-beta.0, < 16.1.7",
+          "fixed": "16.1.7"
+        },
+        {
+          "range": ">= 9.5.0, < 15.5.13",
+          "fixed": "15.5.13"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3x4c-7xq6-9pq8",
+      "cve": "CVE-2026-27980",
+      "severity": "medium",
+      "published": "2026-03-17",
+      "summary": "Next.js: Unbounded next/image disk cache growth can exhaust storage",
+      "url": "https://github.com/advisories/GHSA-3x4c-7xq6-9pq8",
+      "affected": [
+        {
+          "range": ">= 16.0.0-beta.0, < 16.1.7",
+          "fixed": "16.1.7"
+        },
+        {
+          "range": ">= 10.0.0, < 15.5.14",
+          "fixed": "15.5.14"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-h25m-26qc-wcjf",
+      "cve": null,
+      "severity": "high",
+      "published": "2026-01-28",
+      "summary": "Next.js HTTP request deserialization can lead to DoS when using insecure React Server Components",
+      "url": "https://github.com/advisories/GHSA-h25m-26qc-wcjf",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 15.0.8",
+          "fixed": "15.0.8"
+        },
+        {
+          "range": ">= 15.1.1-canary.0, < 15.1.12",
+          "fixed": "15.1.12"
+        },
+        {
+          "range": ">= 15.2.0-canary.0, < 15.2.9",
+          "fixed": "15.2.9"
+        },
+        {
+          "range": ">= 15.3.0-canary.0, < 15.3.9",
+          "fixed": "15.3.9"
+        },
+        {
+          "range": ">= 15.4.0-canary.0, < 15.4.11",
+          "fixed": "15.4.11"
+        },
+        {
+          "range": ">= 15.5.1-canary.0, < 15.5.10",
+          "fixed": "15.5.10"
+        },
+        {
+          "range": ">= 15.6.0-canary.0, < 15.6.0-canary.61",
+          "fixed": "15.6.0-canary.61"
+        },
+        {
+          "range": ">= 16.0.0-beta.0, < 16.0.11",
+          "fixed": "16.0.11"
+        },
+        {
+          "range": ">= 16.1.0-canary.0, < 16.1.5",
+          "fixed": "16.1.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-5f7q-jpqc-wp7h",
+      "cve": "CVE-2025-59472",
+      "severity": "medium",
+      "published": "2026-01-28",
+      "summary": "Next.js has Unbounded Memory Consumption via PPR Resume Endpoint",
+      "url": "https://github.com/advisories/GHSA-5f7q-jpqc-wp7h",
+      "affected": [
+        {
+          "range": ">= 16.0.0-beta.0, < 16.1.5",
+          "fixed": "16.1.5"
+        },
+        {
+          "range": ">= 15.6.0-canary.0, < 15.6.0-canary.61",
+          "fixed": "15.6.0-canary.61"
+        },
+        {
+          "range": ">= 15.0.0-canary.0, <= 15.0.0-canary.205",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.0.1-canary.0, <= 15.0.1-canary.3",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.0.2-canary.0, <= 15.0.2-canary.11",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.0.3-canary.0, <= 15.0.3-canary.9",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.0.4-canary.0, <= 15.0.4-canary.52",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.1.1-canary.0, <= 15.1.1-canary.27",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.2.0-canary.0, <= 15.2.0-canary.77",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.2.1-canary.0, <= 15.2.1-canary.6",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.2.2-canary.0, <= 15.2.2-canary.7",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.3.0-canary.0, <= 15.3.0-canary.46",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.3.1-canary.0, <= 15.3.1-canary.15",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.4.0-canary.0, <= 15.4.0-canary.130",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.4.2-canary.0, <= 15.4.2-canary.56",
+          "fixed": null
+        },
+        {
+          "range": ">= 15.5.1-canary.0, <= 15.5.1-canary.39",
+          "fixed": null
+        }
+      ]
+    },
+    {
+      "id": "GHSA-9g9p-9gw9-jx7f",
+      "cve": "CVE-2025-59471",
+      "severity": "medium",
+      "published": "2026-01-27",
+      "summary": "Next.js self-hosted applications vulnerable to DoS via Image Optimizer remotePatterns configuration",
+      "url": "https://github.com/advisories/GHSA-9g9p-9gw9-jx7f",
+      "affected": [
+        {
+          "range": ">= 10.0.0, < 15.5.10",
+          "fixed": "15.5.10"
+        },
+        {
+          "range": ">= 15.6.0-canary.0, < 16.1.5",
+          "fixed": "16.1.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-5j59-xgg2-r9c4",
+      "cve": null,
+      "severity": "high",
+      "published": "2025-12-12",
+      "summary": "Next has a Denial of Service with Server Components - Incomplete Fix Follow-Up",
+      "url": "https://github.com/advisories/GHSA-5j59-xgg2-r9c4",
+      "affected": [
+        {
+          "range": ">= 13.3.1-canary.0, < 14.2.35",
+          "fixed": "14.2.35"
+        },
+        {
+          "range": ">= 15.0.6, < 15.0.7",
+          "fixed": "15.0.7"
+        },
+        {
+          "range": ">= 15.1.10, < 15.1.11",
+          "fixed": "15.1.11"
+        },
+        {
+          "range": ">= 15.2.7, < 15.2.8",
+          "fixed": "15.2.8"
+        },
+        {
+          "range": ">= 15.3.7, < 15.3.8",
+          "fixed": "15.3.8"
+        },
+        {
+          "range": ">= 15.4.9, < 15.4.10",
+          "fixed": "15.4.10"
+        },
+        {
+          "range": ">= 15.5.8, < 15.5.9",
+          "fixed": "15.5.9"
+        },
+        {
+          "range": ">= 15.6.0-canary.59, < 15.6.0-canary.60",
+          "fixed": "15.6.0-canary.60"
+        },
+        {
+          "range": ">= 16.0.9, < 16.0.10",
+          "fixed": "16.0.10"
+        },
+        {
+          "range": ">= 16.1.0-canary.17, < 16.1.0-canary.19",
+          "fixed": "16.1.0-canary.19"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-w37m-7fhw-fmv9",
+      "cve": null,
+      "severity": "medium",
+      "published": "2025-12-11",
+      "summary": "Next Server Actions Source Code Exposure",
+      "url": "https://github.com/advisories/GHSA-w37m-7fhw-fmv9",
+      "affected": [
+        {
+          "range": ">= 15.0.0-canary.0, < 15.0.6",
+          "fixed": "15.0.6"
+        },
+        {
+          "range": ">= 15.1.1-canary.0, < 15.1.10",
+          "fixed": "15.1.10"
+        },
+        {
+          "range": ">= 15.2.0-canary.0, < 15.2.7",
+          "fixed": "15.2.7"
+        },
+        {
+          "range": ">= 15.3.0-canary.0, < 15.3.7",
+          "fixed": "15.3.7"
+        },
+        {
+          "range": ">= 15.4.0-canary.0, < 15.4.9",
+          "fixed": "15.4.9"
+        },
+        {
+          "range": ">= 15.5.1-canary.0, < 15.5.8",
+          "fixed": "15.5.8"
+        },
+        {
+          "range": ">= 15.6.0-canary.0, < 15.6.0-canary.59",
+          "fixed": "15.6.0-canary.59"
+        },
+        {
+          "range": ">= 16.0.0-beta.0, < 16.0.9",
+          "fixed": "16.0.9"
+        },
+        {
+          "range": ">= 16.1.0-canary.0, < 16.1.0-canary.17",
+          "fixed": "16.1.0-canary.17"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-mwv6-3258-q52c",
+      "cve": null,
+      "severity": "high",
+      "published": "2025-12-11",
+      "summary": "Next Vulnerable to Denial of Service with Server Components",
+      "url": "https://github.com/advisories/GHSA-mwv6-3258-q52c",
+      "affected": [
+        {
+          "range": ">= 13.3.0, < 14.2.34",
+          "fixed": "14.2.34"
+        },
+        {
+          "range": ">= 15.0.0-canary.0, < 15.0.6",
+          "fixed": "15.0.6"
+        },
+        {
+          "range": ">= 15.1.1-canary.0, < 15.1.10",
+          "fixed": "15.1.10"
+        },
+        {
+          "range": ">= 15.2.0-canary.0, < 15.2.7",
+          "fixed": "15.2.7"
+        },
+        {
+          "range": ">= 15.3.0-canary.0, < 15.3.7",
+          "fixed": "15.3.7"
+        },
+        {
+          "range": ">= 15.4.0-canary.0, < 15.4.9",
+          "fixed": "15.4.9"
+        },
+        {
+          "range": ">= 15.5.1-canary.0, < 15.5.8",
+          "fixed": "15.5.8"
+        },
+        {
+          "range": ">= 15.6.0-canary.0, < 15.6.0-canary.59",
+          "fixed": "15.6.0-canary.59"
+        },
+        {
+          "range": ">= 16.0.0-beta.0, < 16.0.9",
+          "fixed": "16.0.9"
+        },
+        {
+          "range": ">= 16.1.0-canary.0, < 16.1.0-canary.17",
+          "fixed": "16.1.0-canary.17"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-9qr9-h5gf-34mp",
+      "cve": null,
+      "severity": "critical",
+      "published": "2025-12-03",
+      "summary": "Next.js is vulnerable to RCE in React flight protocol",
+      "url": "https://github.com/advisories/GHSA-9qr9-h5gf-34mp",
+      "affected": [
+        {
+          "range": ">= 14.3.0-canary.77, < 15.0.5",
+          "fixed": "15.0.5"
+        },
+        {
+          "range": ">= 15.2.0-canary.0, < 15.2.6",
+          "fixed": "15.2.6"
+        },
+        {
+          "range": ">= 15.3.0-canary.0, < 15.3.6",
+          "fixed": "15.3.6"
+        },
+        {
+          "range": ">= 15.4.0-canary.0, < 15.4.8",
+          "fixed": "15.4.8"
+        },
+        {
+          "range": ">= 16.0.0-canary.0, < 16.0.7",
+          "fixed": "16.0.7"
+        },
+        {
+          "range": ">= 15.1.0-canary.0, < 15.1.9",
+          "fixed": "15.1.9"
+        },
+        {
+          "range": ">= 15.5.0-canary.0, < 15.5.7",
+          "fixed": "15.5.7"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-xv57-4mr9-wg8v",
+      "cve": "CVE-2025-55173",
+      "severity": "medium",
+      "published": "2025-08-29",
+      "summary": "Next.js Content Injection Vulnerability for Image Optimization",
+      "url": "https://github.com/advisories/GHSA-xv57-4mr9-wg8v",
+      "affected": [
+        {
+          "range": ">= 15.0.0, <= 15.4.4",
+          "fixed": "15.4.5"
+        },
+        {
+          "range": ">= 0.9.9, < 14.2.31",
+          "fixed": "14.2.31"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-g5qg-72qw-gw5v",
+      "cve": "CVE-2025-57752",
+      "severity": "medium",
+      "published": "2025-08-29",
+      "summary": "Next.js Affected by Cache Key Confusion for Image Optimization API Routes",
+      "url": "https://github.com/advisories/GHSA-g5qg-72qw-gw5v",
+      "affected": [
+        {
+          "range": ">= 15.0.0, <= 15.4.4",
+          "fixed": "15.4.5"
+        },
+        {
+          "range": ">= 0.9.9, < 14.2.31",
+          "fixed": "14.2.31"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-4342-x723-ch2f",
+      "cve": "CVE-2025-57822",
+      "severity": "medium",
+      "published": "2025-08-29",
+      "summary": "Next.js Improper Middleware Redirect Handling Leads to SSRF",
+      "url": "https://github.com/advisories/GHSA-4342-x723-ch2f",
+      "affected": [
+        {
+          "range": ">= 15.0.0-canary.0, < 15.4.7",
+          "fixed": "15.4.7"
+        },
+        {
+          "range": ">= 0.9.9, < 14.2.32",
+          "fixed": "14.2.32"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-r2fc-ccr8-96c4",
+      "cve": "CVE-2025-49005",
+      "severity": "low",
+      "published": "2025-07-03",
+      "summary": "Next.js has a Cache poisoning vulnerability due to omission of the Vary header",
+      "url": "https://github.com/advisories/GHSA-r2fc-ccr8-96c4",
+      "affected": [
+        {
+          "range": ">= 15.3.0, < 15.3.3",
+          "fixed": "15.3.3"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-67rr-84xm-4c7r",
+      "cve": "CVE-2025-49826",
+      "severity": "high",
+      "published": "2025-07-03",
+      "summary": "Next.JS vulnerability can lead to DoS via cache poisoning",
+      "url": "https://github.com/advisories/GHSA-67rr-84xm-4c7r",
+      "affected": [
+        {
+          "range": ">= 15.0.4-canary.51, < 15.1.8",
+          "fixed": "15.1.8"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3h52-269p-cp9r",
+      "cve": "CVE-2025-48068",
+      "severity": "low",
+      "published": "2025-05-28",
+      "summary": "Information exposure in Next.js dev server due to lack of origin verification",
+      "url": "https://github.com/advisories/GHSA-3h52-269p-cp9r",
+      "affected": [
+        {
+          "range": ">= 15.0.0, < 15.2.2",
+          "fixed": "15.2.2"
+        },
+        {
+          "range": ">= 13.0, < 14.2.30",
+          "fixed": "14.2.30"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-qpjv-v59x-3qc4",
+      "cve": "CVE-2025-32421",
+      "severity": "low",
+      "published": "2025-05-15",
+      "summary": "Next.js Race Condition to Cache Poisoning",
+      "url": "https://github.com/advisories/GHSA-qpjv-v59x-3qc4",
+      "affected": [
+        {
+          "range": ">= 15.0.0, < 15.1.6",
+          "fixed": "15.1.6"
+        },
+        {
+          "range": ">= 0.9.9, < 14.2.24",
+          "fixed": "14.2.24"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-223j-4rm8-mrmf",
+      "cve": "CVE-2025-30218",
+      "severity": "low",
+      "published": "2025-04-02",
+      "summary": "Next.js may leak x-middleware-subrequest-id to external hosts",
+      "url": "https://github.com/advisories/GHSA-223j-4rm8-mrmf",
+      "affected": [
+        {
+          "range": "= 12.3.5",
+          "fixed": "12.3.6"
+        },
+        {
+          "range": "= 13.5.9",
+          "fixed": "13.5.10"
+        },
+        {
+          "range": "= 14.2.25",
+          "fixed": "14.2.26"
+        },
+        {
+          "range": "= 15.2.3",
+          "fixed": "15.2.4"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-f82v-jwr5-mffw",
+      "cve": "CVE-2025-29927",
+      "severity": "critical",
+      "published": "2025-03-21",
+      "summary": "Authorization Bypass in Next.js Middleware",
+      "url": "https://github.com/advisories/GHSA-f82v-jwr5-mffw",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 13.5.9",
+          "fixed": "13.5.9"
+        },
+        {
+          "range": ">= 14.0.0, < 14.2.25",
+          "fixed": "14.2.25"
+        },
+        {
+          "range": ">= 15.0.0, < 15.2.3",
+          "fixed": "15.2.3"
+        },
+        {
+          "range": ">= 12.0.0, < 12.3.5",
+          "fixed": "12.3.5"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-7m27-7ghc-44w9",
+      "cve": "CVE-2024-56332",
+      "severity": "medium",
+      "published": "2025-01-03",
+      "summary": "Next.js Allows a Denial of Service (DoS) with Server Actions",
+      "url": "https://github.com/advisories/GHSA-7m27-7ghc-44w9",
+      "affected": [
+        {
+          "range": ">= 13.0.0, < 13.5.8",
+          "fixed": "13.5.8"
+        },
+        {
+          "range": ">= 14.0.0, < 14.2.21",
+          "fixed": "14.2.21"
+        },
+        {
+          "range": ">= 15.0.0, < 15.1.2",
+          "fixed": "15.1.2"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-7gfc-8cq8-jh5f",
+      "cve": "CVE-2024-51479",
+      "severity": "high",
+      "published": "2024-12-17",
+      "summary": "Next.js authorization bypass vulnerability",
+      "url": "https://github.com/advisories/GHSA-7gfc-8cq8-jh5f",
+      "affected": [
+        {
+          "range": ">= 9.5.5, < 14.2.15",
+          "fixed": "14.2.15"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-g77x-44xx-532m",
+      "cve": "CVE-2024-47831",
+      "severity": "medium",
+      "published": "2024-10-14",
+      "summary": "Denial of Service condition in Next.js image optimization",
+      "url": "https://github.com/advisories/GHSA-g77x-44xx-532m",
+      "affected": [
+        {
+          "range": ">= 10.0.0, < 14.2.7",
+          "fixed": "14.2.7"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-gp8f-8m3g-qvj9",
+      "cve": "CVE-2024-46982",
+      "severity": "high",
+      "published": "2024-09-17",
+      "summary": "Next.js Cache Poisoning",
+      "url": "https://github.com/advisories/GHSA-gp8f-8m3g-qvj9",
+      "affected": [
+        {
+          "range": ">= 13.5.1, < 13.5.7",
+          "fixed": "13.5.7"
+        },
+        {
+          "range": ">= 14.0.0, < 14.2.10",
+          "fixed": "14.2.10"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-fq54-2j52-jc42",
+      "cve": "CVE-2024-39693",
+      "severity": "high",
+      "published": "2024-07-10",
+      "summary": "Next.js Denial of Service (DoS) condition",
+      "url": "https://github.com/advisories/GHSA-fq54-2j52-jc42",
+      "affected": [
+        {
+          "range": ">= 13.3.1, < 13.5.0",
+          "fixed": "13.5.0"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-fr5h-rqp8-mj6g",
+      "cve": "CVE-2024-34351",
+      "severity": "high",
+      "published": "2024-05-09",
+      "summary": "Next.js Server-Side Request Forgery in Server Actions",
+      "url": "https://github.com/advisories/GHSA-fr5h-rqp8-mj6g",
+      "affected": [
+        {
+          "range": ">= 13.4.0, < 14.1.1",
+          "fixed": "14.1.1"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-77r5-gw3j-2mpf",
+      "cve": "CVE-2024-34350",
+      "severity": "high",
+      "published": "2024-05-09",
+      "summary": "Next.js Vulnerable to HTTP Request Smuggling",
+      "url": "https://github.com/advisories/GHSA-77r5-gw3j-2mpf",
+      "affected": [
+        {
+          "range": ">= 13.4.0, < 13.5.1",
+          "fixed": "13.5.1"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-c59h-r6p8-q9wc",
+      "cve": "CVE-2023-46298",
+      "severity": "low",
+      "published": "2023-10-22",
+      "summary": "Next.js missing cache-control header may lead to CDN caching empty reply",
+      "url": "https://github.com/advisories/GHSA-c59h-r6p8-q9wc",
+      "affected": [
+        {
+          "range": ">= 0.9.9, < 13.4.20-canary.13",
+          "fixed": "13.4.20-canary.13"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-wff4-fpwg-qqv3",
+      "cve": "CVE-2022-36046",
+      "severity": "medium",
+      "published": "2022-08-30",
+      "summary": "Unexpected server crash in Next.js",
+      "url": "https://github.com/advisories/GHSA-wff4-fpwg-qqv3",
+      "affected": [
+        {
+          "range": "= 12.2.3",
+          "fixed": "12.2.4"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-fmvm-x8mv-47mj",
+      "cve": "CVE-2022-23646",
+      "severity": "medium",
+      "published": "2022-02-17",
+      "summary": "Improper CSP in Image Optimization API for Next.js versions between 10.0.0 and 12.1.0",
+      "url": "https://github.com/advisories/GHSA-fmvm-x8mv-47mj",
+      "affected": [
+        {
+          "range": ">= 10.0.0, < 12.1.0",
+          "fixed": "12.1.0"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-wr66-vrwm-5g5x",
+      "cve": "CVE-2022-21721",
+      "severity": "medium",
+      "published": "2022-01-28",
+      "summary": "Denial of Service Vulnerability in next.js",
+      "url": "https://github.com/advisories/GHSA-wr66-vrwm-5g5x",
+      "affected": [
+        {
+          "range": ">= 12.0.0, < 12.0.9",
+          "fixed": "12.0.9"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-25mp-g6fv-mqxx",
+      "cve": "CVE-2021-43803",
+      "severity": "high",
+      "published": "2021-12-07",
+      "summary": "Unexpected server crash in Next.js.",
+      "url": "https://github.com/advisories/GHSA-25mp-g6fv-mqxx",
+      "affected": [
+        {
+          "range": ">= 12.0.0, < 12.0.5",
+          "fixed": "12.0.5"
+        },
+        {
+          "range": ">= 0.9.9, < 11.1.3",
+          "fixed": "11.1.3"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-9gr3-7897-pp7m",
+      "cve": "CVE-2021-39178",
+      "severity": "high",
+      "published": "2021-09-01",
+      "summary": "XSS in Image Optimization API for Next.js",
+      "url": "https://github.com/advisories/GHSA-9gr3-7897-pp7m",
+      "affected": [
+        {
+          "range": ">= 10.0.0, < 11.1.1",
+          "fixed": "11.1.1"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vxf5-wxwp-m7g9",
+      "cve": "CVE-2021-37699",
+      "severity": "medium",
+      "published": "2021-08-12",
+      "summary": "Open Redirect in Next.js",
+      "url": "https://github.com/advisories/GHSA-vxf5-wxwp-m7g9",
+      "affected": [
+        {
+          "range": ">= 0.9.9, < 11.1.0",
+          "fixed": "11.1.0"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-x56p-c8cg-q435",
+      "cve": "CVE-2020-15242",
+      "severity": "medium",
+      "published": "2020-10-08",
+      "summary": "Open Redirect in Next.js versions",
+      "url": "https://github.com/advisories/GHSA-x56p-c8cg-q435",
+      "affected": [
+        {
+          "range": ">= 9.5.0, < 9.5.4",
+          "fixed": "9.5.4"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-5vj8-3v2h-h38v",
+      "cve": null,
+      "severity": "high",
+      "published": "2020-09-04",
+      "summary": "Remote Code Execution in next",
+      "url": "https://github.com/advisories/GHSA-5vj8-3v2h-h38v",
+      "affected": [
+        {
+          "range": ">= 0.9.9, < 5.1.0",
+          "fixed": "5.1.0"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-fq77-7p7r-83rj",
+      "cve": "CVE-2020-5284",
+      "severity": "medium",
+      "published": "2020-03-30",
+      "summary": "Directory Traversal in Next.js",
+      "url": "https://github.com/advisories/GHSA-fq77-7p7r-83rj",
+      "affected": [
+        {
+          "range": ">= 0.9.9, < 9.3.2",
+          "fixed": "9.3.2"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-qw96-mm2g-c8m7",
+      "cve": "CVE-2018-18282",
+      "severity": "medium",
+      "published": "2018-10-15",
+      "summary": "Next.js has cross site scripting (XSS) vulnerability via the 404 or 500 /_error page",
+      "url": "https://github.com/advisories/GHSA-qw96-mm2g-c8m7",
+      "affected": [
+        {
+          "range": ">= 7.0.0, < 7.0.2",
+          "fixed": "7.0.2"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-m34x-wgrh-g897",
+      "cve": "CVE-2018-6184",
+      "severity": "high",
+      "published": "2018-01-24",
+      "summary": "Directory traversal vulnerability in Next.js",
+      "url": "https://github.com/advisories/GHSA-m34x-wgrh-g897",
+      "affected": [
+        {
+          "range": ">= 1.0.0, < 4.2.3",
+          "fixed": "4.2.3"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3f5c-4qxj-vmpf",
+      "cve": "CVE-2017-16877",
+      "severity": "high",
+      "published": "2017-12-05",
+      "summary": "Next.js Directory Traversal Vulnerability",
+      "url": "https://github.com/advisories/GHSA-3f5c-4qxj-vmpf",
+      "affected": [
+        {
+          "range": ">= 1.0.0, < 2.4.1",
+          "fixed": "2.4.1"
+        }
+      ]
+    }
+  ]
+}
