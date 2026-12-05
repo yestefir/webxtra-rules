@@ -3,9 +3,8 @@
 Detection rules and vulnerability data for
 [Webxtra WAF](https://github.com/yestefir/webxtra).
 
-> **Status: draft.** The engine does not download this repository yet; it uses
-> the rules shipped with it. Releases are not signed yet. Do not feed a
-> production WAF from the default branch.
+> **Status: draft.** The engine installs releases only when asked
+> (`waf --update-rules`); nothing is fetched automatically.
 
 ## Contents
 
@@ -27,6 +26,14 @@ reviewed. Even a covered one is a reason to upgrade the application.
   what a check matches.
 - If the application version is unknown, a protection applies.
 - A protection is listed only when the advisory text supports it.
+
+## Releasing
+
+Push a tag `v<number>`, higher than the last one, on a commit of `main`.
+GitHub Actions validates, signs `bundle.json` with the Ed25519 key kept in the
+`release` environment and publishes it. `signing.pub` is the public half; the
+engine has it built in. Anyone who can push a tag here can publish rules, so
+protect the account accordingly.
 
 ## Contributing
 
