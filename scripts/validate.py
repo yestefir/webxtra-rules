@@ -47,6 +47,13 @@ for name in manifest["protections"]:
             errors.append(f"{label}: unknown check")
         if not (entry.get("tests", {}).get("block") and entry["tests"].get("allow")):
             errors.append(f"{label}: needs block and allow examples")
+    protected = {entry["advisory"] for entry in doc["protections"]}
+    for entry in doc.get("unmitigated") or []:
+        label = f"{name}: {entry['advisory']}"
+        if entry["advisory"] not in known or entry["advisory"] in protected:
+            errors.append(f"{label}: unknown or also listed as protected")
+        if not entry.get("reason"):
+            errors.append(f"{label}: needs a reason")
 
 print("\n".join(errors) or f"ok: {len(seen)} rules, {len(known)} advisories")
 sys.exit(bool(errors))

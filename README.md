@@ -16,8 +16,9 @@ Detection rules and vulnerability data for
 | `protections/` | Which advisories the WAF mitigates, how far, with example requests | By hand |
 | `manifest.yaml` | Format version and file list | By hand |
 
-An advisory without an entry in `protections/` is **not covered**. Even a covered
-one is a reason to upgrade the application.
+An advisory is **not covered** unless it is listed under `protections`. Those
+under `unmitigated` were reviewed and have no WAF answer; the rest are not yet
+reviewed. Even a covered one is a reason to upgrade the application.
 
 ## Principles
 
