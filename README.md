@@ -10,10 +10,14 @@ Detection rules and vulnerability data for
 
 | Path | Content | Maintained |
 |---|---|---|
-| `rules/` | Request, response and user agent patterns | By hand |
-| `advisories/` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
-| `protections/` | Which advisories the WAF mitigates, how far, with example requests | By hand |
-| `manifest.yaml` | Format version and file list | By hand |
+| `rules/general/` | Request, response and user agent patterns for every site | By hand |
+| `rules/<framework>/advisories.json` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
+| `rules/<framework>/protections.yaml` | Which advisories the WAF mitigates, how far, with example requests | By hand |
+| `manifest.yaml` | Format version, general files and frameworks | By hand |
+
+Frameworks so far: `nextjs`. To add one, name it under `frameworks` in the
+manifest, run the sync script and write its `protections.yaml`. The signed
+bundle currently carries only the general rules.
 
 An advisory is **not covered** unless it is listed under `protections`. Those
 under `unmitigated` were reviewed and have no WAF answer; the rest are not yet

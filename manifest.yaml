@@ -1,6 +1,11 @@
 # Layout of this repository. Raise `format` on any incompatible change.
 format: 1
 min_engine: "0.1.0-alpha.3"
-rules: [rules/request.yaml, rules/response.yaml, rules/user-agents.yaml]
-advisories: [advisories/nextjs.json]
-protections: [protections/nextjs.yaml]
+# Rules for every site. These go into the signed bundle.
+general:
+  - rules/general/request.yaml
+  - rules/general/response.yaml
+  - rules/general/user-agents.yaml
+# One folder per framework: rules/<name>/ with advisories.json and protections.yaml.
+frameworks:
+  nextjs: {ecosystem: npm, package: next}

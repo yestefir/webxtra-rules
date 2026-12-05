@@ -16,7 +16,7 @@ def load(name):
 
 manifest = load("manifest.yaml")
 seen = set()
-for name in manifest["rules"]:
+for name in manifest["general"]:
     doc = load(name)
     if doc.get("version") != 1 or doc.get("kind") not in {"request", "response", "user_agents"}:
         errors.append(f"{name}: bad version or kind")
@@ -28,14 +28,17 @@ for name in manifest["rules"]:
             errors.append(f"{name}: duplicate rule {rule['name']}")
         seen.add(rule.get("name"))
 
-known = set()
-for name in manifest["advisories"]:
+total = 0
+for framework in manifest["frameworks"]:
+    known = set()
+    name = f"rules/{framework}/advisories.json"
     for item in load(name)["advisories"]:
         known.add(item["id"])
         if not item["affected"]:
             errors.append(f"{name}: {item['id']}: no affected range")
+    total += len(known)
 
-for name in manifest["protections"]:
+    name = f"rules/{framework}/protections.yaml"
     doc = load(name)
     for entry in doc["protections"]:
         label = f"{name}: {entry['advisory']}"
@@ -55,5 +58,5 @@ for name in manifest["protections"]:
         if not entry.get("reason"):
             errors.append(f"{label}: needs a reason")
 
-print("\n".join(errors) or f"ok: {len(seen)} rules, {len(known)} advisories")
+print("\n".join(errors) or f"ok: {len(seen)} rules, {total} advisories")
 sys.exit(bool(errors))
