@@ -64,13 +64,11 @@ def send(port, case):
         connection.close()
 
 
-def run(binary, upstream_port, rule_packs, cases, playbooks=None):
+def run(binary, upstream_port, cases, playbooks=None):
     port = free_port()
     with tempfile.TemporaryDirectory() as directory:
         config = pathlib.Path(directory) / "waf.yml"
         site = {"name": "test", "listen": f"127.0.0.1:{port}", "upstream": f"http://127.0.0.1:{upstream_port}"}
-        if rule_packs:
-            site["rule_packs"] = rule_packs
         extra = {"playbooks_dir": str(playbooks)} if playbooks else {}
         config.write_text(json.dumps({
             **extra,
@@ -114,7 +112,7 @@ def main():
 
     general = load("tests/requests.yaml")
     cases = [("general", kind, case) for kind in ("block", "allow") for case in general[kind]]
-    failures, total = run(binary, upstream, [], cases), len(cases)
+    failures, total = run(binary, upstream, cases), len(cases)
 
     for framework, spec in load("manifest.yaml")["frameworks"].items():
         cases = [
@@ -131,7 +129,7 @@ def main():
             # from one address: the requests that must pass go first.
             cases.sort(key=lambda case: case[1] == "block")
             playbooks = root / "rules" / framework / "playbooks"
-        failures += run(binary, upstream, [framework], cases, playbooks)
+        failures += run(binary, upstream, cases, playbooks)
         total += len(cases)
 
     server.shutdown()

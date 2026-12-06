@@ -335,3 +335,41 @@ patterns:
     description: Bilinçli recon tuzak yollarına erişim denemesi.
     targets: [path]
     pattern: '(?i)/(__probe_trap|trap/db-dump|__recon_canary__|honey-trap)\b'
+
+  # --- Eylül-Aralık 2026 açıkları: yöntem ve tarayıcı davranışına göre ---
+  - name: recon-cms-installer
+    category: reconnaissance
+    severity: high
+    description: Kurulu bir sitede CMS kurulum betiğini (Drupal install.php, CVE-2026-132165 ve CVE-2026-136716) çalıştırarak siteyi yeniden kurma denemesi.
+    targets: [path]
+    pattern: '(?i)(?:^|/)(?:core/)?install\.php(?:/|$)'
+  - name: recon-cms-fingerprint
+    category: reconnaissance
+    severity: medium
+    description: Drupal sürüm dosyalarını veya TYPO3 yapılandırma ve kurulum aracı yollarını isteyerek CMS sürümünü ve yapılandırmasını keşfetme denemesi.
+    targets: [path]
+    pattern: '(?i)(?:^|/)(?:core/)?(?:changelog|maintainers|update|install\.[a-z]+)\.txt$|(?:^|/)typo3conf/(?:LocalConfiguration|AdditionalConfiguration|PackageStates)\.php|(?:^|/)typo3conf/ext/[^/]+/(?:ext_tables\.sql|ext_emconf\.php)$|(?:^|/)typo3/install\.php(?:/|$)|(?:^|/)typo3temp/var/(?:log|transient)/|(?:^|/)(?:ENABLE_INSTALL_TOOL|FIRST_INSTALL)$'
+  - name: deserialization-flight-row
+    category: deserialization
+    severity: high
+    description: İstek verisine React Server Components Flight protokolünün modül satırını (satır başında 1:I["..."],[...]) yerleştirerek tip belirtilmiş dizi yanıtından satır kaçırma denemesi (CVE-2026-126187 türü).
+    targets: [body]
+    pattern: '(?m)^[0-9a-f]{1,8}:I\[\s*"[^"\r\n]{1,200}"\s*,\s*\['
+  - name: nosql-operator-bracket
+    category: sql_injection
+    severity: high
+    description: Parametre adına köşeli parantezle MongoDB operatörü ekleyerek (kullanici[$ne]=x) sorgu filtresini değiştirme denemesi.
+    targets: [query, body]
+    pattern: '(?i)\[\s*\$(?:where|regex|gte?|lte?|ne|n?in|exists|expr|function|accumulator|or|and|nor|not|elemmatch)\s*\]'
+  - name: auth-nonstring-credential
+    category: auth_bypass
+    severity: high
+    description: Laravel TokenGuard kimlik doğrulamasında api_token değerini dizi veya nesne olarak göndererek başka bir kullanıcıyla eşleştirme denemesi (GHSA-f9x3-7vq9-cph6).
+    targets: [query, body]
+    pattern: '(?i)(?:^|[&\s{,])[\"'']?api_token[\"'']?\s*(?:\[|%5b|:\s*[\[{])'
+  - name: upload-imagemagick-script
+    category: file_upload
+    severity: high
+    description: ImageMagick'in MSL veya MVG kodlayıcısını tetikleyecek betik içeriği ya da sahte protokollü dosya adıyla yükleme denemesi (Active Storage, GHSA-f3w6-w445-fwh9).
+    targets: [body]
+    pattern: '(?i)push\s+graphic-context|<\s*image\s*>\s*<\s*(?:read|write)\s+filename\s*=|filename\s*=\s*[\"'']?(?:msl|ephemeral|mvg|url|https?|ftp|label|caption|inline|pango)\s*:'

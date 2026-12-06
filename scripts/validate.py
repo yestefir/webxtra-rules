@@ -1,6 +1,7 @@
 """Structural checks. Engine behaviour is not exercised here."""
 import json
 import pathlib
+import re
 import sys
 
 import yaml
@@ -40,14 +41,30 @@ for framework in manifest["frameworks"]:
 
     name = f"rules/{framework}/protections.yaml"
     doc = load(name)
+    # A check names data in this repository: `rule:<name>` is a general rule,
+    # `playbook:<name>[.<stage>]` a playbook of the framework.
+    checks = {f"rule:{rule_name}" for rule_name in seen}
+    for path in manifest["frameworks"][framework].get("playbooks", []):
+        source = root / "rules" / framework / path
+        if source.is_file():
+            text = source.read_text(encoding="utf-8")
+            for playbook in re.finditer(r"^playbook\s+(\w+)\s*\{(.*?)^\}", text, re.M | re.S):
+                checks.add(f"playbook:{playbook[1]}")
+                checks.update(
+                    f"playbook:{playbook[1]}.{stage}"
+                    for stage in re.findall(r"^\s*stage\s+(\w+)", playbook[2], re.M)
+                )
     for entry in doc["protections"]:
         label = f"{name}: {entry['advisory']}"
         if entry["advisory"] not in known:
             errors.append(f"{label}: unknown advisory")
         if entry["coverage"] not in {"full", "partial"}:
             errors.append(f"{label}: bad coverage")
-        if not entry["checks"] or set(entry["checks"]) - set(doc["engine_checks"]):
-            errors.append(f"{label}: unknown check")
+        if not entry["checks"]:
+            errors.append(f"{label}: needs checks")
+        for check in entry["checks"]:
+            if check not in checks:
+                errors.append(f"{label}: unknown check {check}")
         if not (entry.get("tests", {}).get("block") and entry["tests"].get("allow")):
             errors.append(f"{label}: needs block and allow examples")
     spec = manifest["frameworks"][framework]

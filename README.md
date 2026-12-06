@@ -26,7 +26,9 @@ reviewed. Even a covered one is a reason to upgrade the application.
 
 ## Principles
 
-- Data only. Nothing in this repository is executed by the WAF.
+- Data only. Nothing in this repository is executed by the WAF, and the engine
+  ships no framework checks of its own: every protection lives here as a rule
+  or a playbook.
 - No working exploits. Examples are the smallest harmless request that shows
   what a check matches.
 - If the application version is unknown, a protection applies.

@@ -10,6 +10,17 @@ block:
   - {method: POST, path: /search, headers: {content-type: application/x-www-form-urlencoded}, body: "q=1+union+select+1,2,3"}
   - {path: /, headers: {user-agent: sqlmap/1.8}}
   - {path: /, headers: {user-agent: Nikto/2.5}}
+  # Eylül-Aralık 2026: yöntem ve tarayıcı davranışına göre kurallar
+  - {path: /core/install.php}
+  - {path: /core/install.php/foo}
+  - {path: /core/CHANGELOG.txt}
+  - {path: /typo3conf/LocalConfiguration.php}
+  - {method: POST, path: /, headers: {content-type: text/plain}, body: '0:I["app/page.js",["chunk"]]'}
+  - {path: "/api/users?filter[$where]=1"}
+  - {method: POST, path: /login, headers: {content-type: application/x-www-form-urlencoded}, body: "api_token[]=a&api_token[]=b"}
+  - {method: POST, path: /upload, headers: {content-type: text/plain}, body: "push graphic-context
+viewbox 0 0 640 480"}
+  - {method: POST, path: /upload, headers: {content-type: text/plain}, body: 'filename="msl:/tmp/x.msl"'}
 allow:
   - {path: /}
   - {path: "/search?q=select+a+plan+from+the+union"}
@@ -22,3 +33,10 @@ allow:
   - {method: POST, path: /contact, headers: {content-type: application/json}, body: '{"message":"We would like to order 2 or 3 units. Thanks; select the best option."}'}
   - {path: /, headers: {user-agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}}
   - {path: /robots.txt, headers: {user-agent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}}
+  - {path: /about/install-guide}
+  - {path: /blog/how-to-install-php}
+  - {path: /docs/changelog}
+  - {method: POST, path: /api/notes, headers: {content-type: application/json}, body: '{"text":"order 1:I am here"}'}
+  - {path: "/search?q=where+is+the+gte+filter"}
+  - {method: POST, path: /login, headers: {content-type: application/x-www-form-urlencoded}, body: "api_token=abc123"}
+  - {method: POST, path: /notes, headers: {content-type: text/plain}, body: "push the graphic design review to Monday"}

@@ -15,4 +15,4 @@ frameworks:
     package: next
     also: [react-server-dom-webpack, react-server-dom-turbopack, react-server-dom-parcel]
     # Attack playbooks (*.wxs) of the framework, relative to rules/<name>/.
-    playbooks: [playbooks/react2shell.wxs]
+    playbooks: [playbooks/react2shell.wxs, playbooks/nextjs_hardening.wxs]

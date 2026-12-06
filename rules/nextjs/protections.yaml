@@ -5,15 +5,8 @@
 #           partial - narrows the attack surface; upgrading is still required
 package: next
 
-# Checks implemented in the engine. This file can only refer to them.
-engine_checks:
-  - nextjs-internal-header
-  - nextjs-development-endpoint
-  - nextjs-unexpected-request-body
-  - nextjs-image-private-target
-  - nextjs-action-body-too-large
-  # Attack playbooks of this folder, by playbook name.
-  - playbook:react2shell
+# `checks` name data in this repository: `playbook:<name>[.<stage>]` is a stage of
+# a playbook listed in manifest.yaml, `rule:<name>` a rule in rules/general.
 
 protections:
   # React2Shell. CVE-2025-66478 was the Next.js name for the same flaw; it has no
@@ -40,7 +33,7 @@ protections:
 
   - advisory: GHSA-f82v-jwr5-mffw
     coverage: full
-    checks: [nextjs-internal-header]
+    checks: [playbook:nextjs_hardening.internal_header]
     notes: The advisory's workaround is to stop x-middleware-subrequest from reaching the application.
     tests:
       block:
@@ -50,10 +43,11 @@ protections:
 
   - advisory: GHSA-4c39-4ccg-62r3
     coverage: partial
-    checks: [nextjs-action-body-too-large]
+    checks: [playbook:nextjs_hardening.action_body_too_large]
     notes: >-
-      Limits requests that carry a Next-Action header. The advisory asks for at
-      most 5 MiB; keep max_action_bytes at or below that.
+      Refuses a request that carries a Next-Action header and a body over 5 MiB,
+      the bound the advisory asks for. The engine's own max_action_bytes limit
+      (default 1 MiB) applies to the same requests and is stricter.
     tests:
       block:
         - {method: POST, path: /, headers: {next-action: example}, body_bytes: 6291456}
@@ -62,40 +56,48 @@ protections:
 
   - advisory: GHSA-2464-fhr4-w9xw
     coverage: partial
-    checks: [nextjs-image-private-target]
+    checks: [playbook:nextjs_hardening.image_svg_source]
     notes: >-
-      Refuses remote images from hosts outside image_hosts (all of them when the list is empty). Local images, including user uploads, and listed hosts still reach the optimizer.
+      Refuses image optimizer requests whose url parameter ends in .svg or
+      .svgz, the input the advisory's librsvg flaw needs. An SVG served without
+      that extension, or a redirect to one, is not seen. Upgrade Next.js.
     tests:
       block:
-        - {method: GET, path: "/_next/image?url=https%3A%2F%2Funlisted.example%2Fa.svg&w=640&q=75"}
+        - {method: GET, path: "/_next/image?url=%2Fuploads%2Flogo.svg&w=640&q=75"}
       allow:
         - {method: GET, path: "/_next/image?url=%2Fimages%2Fcover.png&w=640&q=75"}
 
   - advisory: GHSA-2xp9-vwfh-vxw4
     coverage: partial
-    checks: [nextjs-image-private-target]
+    checks: [playbook:nextjs_hardening.image_internal_target]
     notes: >-
-      Refuses remote images from hosts outside image_hosts (all of them when the list is empty). Local images, including user uploads, and listed hosts still reach the optimizer.
+      Refuses image optimizer targets that are not plain http(s) addresses
+      (file:, backslash and scheme-relative forms) or that name the server's own
+      network by literal host. A public host name that resolves to a private
+      address is not seen: the WAF does no DNS lookup. Upgrade Next.js.
     tests:
       block:
-        - {method: GET, path: "/_next/image?url=https%3A%2F%2Funlisted.example%2Fa.avif&w=640&q=75"}
+        - {method: GET, path: "/_next/image?url=%2F%2Fevil.example%2Fa.avif&w=640&q=75"}
       allow:
         - {method: GET, path: "/_next/image?url=%2Fimages%2Fcover.png&w=640&q=75"}
 
   - advisory: GHSA-cjq9-62q9-8jv4
     coverage: partial
-    checks: [nextjs-image-private-target]
+    checks: [playbook:nextjs_hardening.image_internal_target]
     notes: >-
-      Refuses unlisted hosts and listed names that resolve to private addresses at check time. Redirects and a later, different DNS answer are not covered.
+      Refuses image optimizer targets that name localhost, a cloud metadata host
+      or an IP address literal (decimal, hex, IPv6). Names that resolve to a
+      private address and redirects are not covered; restrict egress too.
     tests:
       block:
         - {method: GET, path: "/_next/image?url=http%3A%2F%2F127.0.0.1%2Fa.png&w=640&q=75"}
       allow:
-        - {method: GET, path: "/_next/image?url=%2Fimages%2Fcover.png&w=640&q=75"}
+        - {method: GET, path: "/_next/image?url=https%3A%2F%2Fcdn.example.org%2Fa.png&w=640&q=75"}
 
 # Reviewed, and a WAF cannot be relied on. Upgrading is the only fix.
 unmitigated:
-  - {advisory: GHSA-673q-mjm6-r5xr, reason: The advisory names no workaround and no request trait to match.}
+  - {advisory: GHSA-673q-mjm6-r5xr, reason: The flaw is in how cached values are decoded on the server; no request trait identifies it.}
   - {advisory: GHSA-vcvr-r3jv-pc5j, reason: Depends on which values the application puts into generated SVG.}
   - {advisory: GHSA-p293-qw3h-jr36, reason: The advisory names no workaround and no request trait to match.}
   - {advisory: GHSA-9qr9-h5gf-34mp, reason: No verified request signature is available in this repository.}
+  - {advisory: GHSA-xqc2-xf4c-x3h3, reason: Flight rows are smuggled through data the application streams out; the request carries nothing to match. rule deserialization-flight-row only flags a row-shaped request body and is not claimed as coverage.}
