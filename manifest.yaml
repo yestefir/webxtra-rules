@@ -8,4 +8,11 @@ general:
   - rules/general/user-agents.yaml
 # One folder per framework: rules/<name>/ with advisories.json and protections.yaml.
 frameworks:
-  nextjs: {ecosystem: npm, package: next}
+  # `also` lists packages whose advisories reach the same applications: Next.js
+  # bundles the React Server Components packages.
+  nextjs:
+    ecosystem: npm
+    package: next
+    also: [react-server-dom-webpack, react-server-dom-turbopack, react-server-dom-parcel]
+    # Attack playbooks (*.wxs) of the framework, relative to rules/<name>/.
+    playbooks: [playbooks/react2shell.wxs]

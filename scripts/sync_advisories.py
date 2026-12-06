@@ -9,20 +9,31 @@ root = pathlib.Path(__file__).resolve().parent.parent
 manifest = yaml.safe_load((root / "manifest.yaml").read_text(encoding="utf-8"))
 
 
-def sync(framework, ecosystem, package):
+def fetch(ecosystem, name):
     out = subprocess.run(
         ["gh", "api", "--paginate", "--slurp",
-         f"advisories?ecosystem={ecosystem}&affects={package}&per_page=100"],
+         f"advisories?ecosystem={ecosystem}&affects={name}&per_page=100"],
         check=True, capture_output=True, encoding="utf-8",
     ).stdout
-    items = []
-    for advisory in (a for page in json.loads(out) for a in page):
-        if advisory["withdrawn_at"]:
+    return [a for page in json.loads(out) for a in page]
+
+
+def sync(framework, ecosystem, package, also=()):
+    items, seen = [], set()
+    advisories = [a for name in (package, *also) for a in fetch(ecosystem, name)]
+    for advisory in advisories:
+        if advisory["withdrawn_at"] or advisory["ghsa_id"] in seen:
             continue
+        seen.add(advisory["ghsa_id"])
+        # Entries of the main package keep the plain shape; others name their package.
         affected = [
-            {"range": v["vulnerable_version_range"], "fixed": v["first_patched_version"]}
-            for v in advisory["vulnerabilities"] if v["package"]["name"] == package
+            {"range": v["vulnerable_version_range"], "fixed": v["first_patched_version"],
+             **({} if v["package"]["name"] == package else {"package": v["package"]["name"]})}
+            for v in advisory["vulnerabilities"]
+            if v["package"]["name"] in (package, *also)
         ]
+        if not affected:
+            continue
         items.append({
             "id": advisory["ghsa_id"],
             "cve": advisory["cve_id"],
@@ -41,4 +52,4 @@ def sync(framework, ecosystem, package):
 
 
 for name, spec in manifest["frameworks"].items():
-    sync(name, spec["ecosystem"], spec["package"])
+    sync(name, spec["ecosystem"], spec["package"], spec.get("also", ()))

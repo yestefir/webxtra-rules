@@ -13,6 +13,7 @@ Detection rules and vulnerability data for
 | `rules/general/` | Request, response and user agent patterns for every site | By hand |
 | `rules/<framework>/advisories.json` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
 | `rules/<framework>/protections.yaml` | Which advisories the WAF mitigates, how far, with example requests | By hand |
+| `rules/<framework>/playbooks/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). Needs `playbooks_dir` in the engine configuration; not part of the signed bundle yet | By hand |
 | `manifest.yaml` | Format version, general files and frameworks | By hand |
 
 Frameworks so far: `nextjs`. To add one, name it under `frameworks` in the

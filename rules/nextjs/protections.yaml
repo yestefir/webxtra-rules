@@ -12,8 +12,32 @@ engine_checks:
   - nextjs-unexpected-request-body
   - nextjs-image-private-target
   - nextjs-action-body-too-large
+  # Attack playbooks of this folder, by playbook name.
+  - playbook:react2shell
 
 protections:
+  # React2Shell. CVE-2025-66478 was the Next.js name for the same flaw; it has no
+  # advisory of its own, so this one entry covers both.
+  - advisory: GHSA-fv66-9v8q-g76r
+    coverage: partial
+    checks: [playbook:react2shell]
+    notes: >-
+      The playbook follows the attack from a made-up server function id to the
+      shell command and blocks the visitor; a forged Flight chunk is refused in
+      one request. It recognises the known payload shapes, so it narrows the
+      attack surface. Upgrade React and Next.js.
+    tests:
+      block:
+        - method: POST
+          path: /
+          headers: {next-action: example, content-type: text/plain}
+          body: '{"then":"$1:__proto__:then","status":"resolved_model","reason":-1}'
+      allow:
+        - method: POST
+          path: /
+          headers: {next-action: 7f0a3c5e9b1d4f2a8c6e0b3d5a7f9c1e2b4d6f80, content-type: text/plain}
+          body: '["$K1","Ada","a note about constructors"]'
+
   - advisory: GHSA-f82v-jwr5-mffw
     coverage: full
     checks: [nextjs-internal-header]

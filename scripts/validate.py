@@ -50,6 +50,11 @@ for framework in manifest["frameworks"]:
             errors.append(f"{label}: unknown check")
         if not (entry.get("tests", {}).get("block") and entry["tests"].get("allow")):
             errors.append(f"{label}: needs block and allow examples")
+    spec = manifest["frameworks"][framework]
+    for path in spec.get("playbooks", []):
+        source = (root / "rules" / framework / path)
+        if not source.is_file():
+            errors.append(f"{framework}: playbook {path} is missing")
     protected = {entry["advisory"] for entry in doc["protections"]}
     for entry in doc.get("unmitigated") or []:
         label = f"{name}: {entry['advisory']}"
