@@ -31,29 +31,60 @@ for name in manifest["general"]:
 
 total = 0
 for framework in manifest["frameworks"]:
-    known = set()
-    name = f"rules/{framework}/advisories.json"
-    for item in load(name)["advisories"]:
+    base = f"rules/{framework}"
+    info = load(f"{base}/info/info.yml")
+    label = f"{base}/info/info.yml"
+    if info.get("name") != framework:
+        errors.append(f"{label}: name must be {framework}")
+    if not (info.get("package") or {}).get("name") or not info["package"].get("ecosystem"):
+        errors.append(f"{label}: package needs ecosystem and name")
+    detect = info.get("detect") or {}
+    signals = detect.get("signals") or []
+    if not signals or not 1 <= detect.get("threshold", 0) <= len(signals):
+        errors.append(f"{label}: detect needs signals and a threshold within their count")
+    for signal in signals:
+        if signal.get("in") not in {"request_path", "request_header", "response_header", "response_body"}:
+            errors.append(f"{label}: bad signal {signal}")
+
+    known, cves = set(), set()
+    name = f"{base}/advisories.json"
+    advisories = load(name)
+    if advisories["package"] != info["package"]["name"]:
+        errors.append(f"{name}: package differs from info.yml")
+    for item in advisories["advisories"]:
         known.add(item["id"])
+        cves.add(item["cve"])
         if not item["affected"]:
             errors.append(f"{name}: {item['id']}: no affected range")
     total += len(known)
 
-    name = f"rules/{framework}/protections.yaml"
+    name = f"{base}/protections.yaml"
     doc = load(name)
     # A check names data in this repository: `rule:<name>` is a general rule,
     # `playbook:<name>[.<stage>]` a playbook of the framework.
     checks = {f"rule:{rule_name}" for rule_name in seen}
-    for path in manifest["frameworks"][framework].get("playbooks", []):
-        source = root / "rules" / framework / path
-        if source.is_file():
-            text = source.read_text(encoding="utf-8")
-            for playbook in re.finditer(r"^playbook\s+(\w+)\s*\{(.*?)^\}", text, re.M | re.S):
-                checks.add(f"playbook:{playbook[1]}")
-                checks.update(
-                    f"playbook:{playbook[1]}.{stage}"
-                    for stage in re.findall(r"^\s*stage\s+(\w+)", playbook[2], re.M)
-                )
+    # playbooks/<CVE or GHSA id>/*.wxs; `hardening` holds checks tied to no advisory.
+    playbook_names = {}
+    for source in sorted((root / base / "playbooks").rglob("*.wxs")):
+        where = source.relative_to(root).as_posix()
+        folder = source.parent.name
+        if source.parent.parent.name != "playbooks":
+            errors.append(f"{where}: must sit directly in playbooks/<id>/")
+        elif folder != "hardening" and folder not in cves and folder not in known:
+            errors.append(f"{where}: folder {folder} is neither a CVE nor an advisory id")
+        text = source.read_text(encoding="utf-8")
+        for playbook in re.finditer(r"^playbook\s+(\w+)\s*\{(.*?)^\}", text, re.M | re.S):
+            if playbook[1] in playbook_names:
+                errors.append(f"{where}: duplicate playbook {playbook[1]} (also {playbook_names[playbook[1]]})")
+            playbook_names[playbook[1]] = where
+            declared = re.search(r'^\s*cve\s+"([^"]+)"', playbook[2], re.M)
+            if declared and declared[1] != folder:
+                errors.append(f"{where}: cve {declared[1]} does not match folder {folder}")
+            checks.add(f"playbook:{playbook[1]}")
+            checks.update(
+                f"playbook:{playbook[1]}.{stage}"
+                for stage in re.findall(r"^\s*stage\s+(\w+)", playbook[2], re.M)
+            )
     for entry in doc["protections"]:
         label = f"{name}: {entry['advisory']}"
         if entry["advisory"] not in known:
@@ -67,11 +98,6 @@ for framework in manifest["frameworks"]:
                 errors.append(f"{label}: unknown check {check}")
         if not (entry.get("tests", {}).get("block") and entry["tests"].get("allow")):
             errors.append(f"{label}: needs block and allow examples")
-    spec = manifest["frameworks"][framework]
-    for path in spec.get("playbooks", []):
-        source = (root / "rules" / framework / path)
-        if not source.is_file():
-            errors.append(f"{framework}: playbook {path} is missing")
     protected = {entry["advisory"] for entry in doc["protections"]}
     for entry in doc.get("unmitigated") or []:
         label = f"{name}: {entry['advisory']}"

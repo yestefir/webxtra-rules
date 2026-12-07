@@ -13,11 +13,13 @@ Detection rules and vulnerability data for
 | `rules/general/` | Request, response and user agent patterns for every site | By hand |
 | `rules/<framework>/advisories.json` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
 | `rules/<framework>/protections.yaml` | Which advisories the WAF mitigates, how far, with example requests | By hand |
-| `rules/<framework>/playbooks/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). Needs `playbooks_dir` in the engine configuration; not part of the signed bundle yet | By hand |
+| `rules/<framework>/info/info.yml` | How the framework and its version are recognised, and which package its advisories come from. Read by the engine through `frameworks_dir` | By hand |
+| `rules/<framework>/playbooks/<id>/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). One folder per CVE, or per GHSA id when there is no CVE; `hardening/` holds checks tied to no advisory. Loaded by the engine through `frameworks_dir` (point it at `rules/`); not part of the signed bundle yet | By hand |
 | `manifest.yaml` | Format version, general files and frameworks | By hand |
 
 Frameworks so far: `nextjs`. To add one, name it under `frameworks` in the
-manifest, run the sync script and write its `protections.yaml`. The signed
+manifest, write its `info/info.yml`, run the sync script and write its
+`protections.yaml`. The signed
 bundle currently carries only the general rules.
 
 An advisory is **not covered** unless it is listed under `protections`. Those

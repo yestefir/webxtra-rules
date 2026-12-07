@@ -6,7 +6,7 @@
 package: next
 
 # `checks` name data in this repository: `playbook:<name>[.<stage>]` is a stage of
-# a playbook listed in manifest.yaml, `rule:<name>` a rule in rules/general.
+# a playbook under playbooks/, `rule:<name>` a rule in rules/general.
 
 protections:
   # React2Shell. CVE-2025-66478 was the Next.js name for the same flaw; it has no
@@ -33,7 +33,7 @@ protections:
 
   - advisory: GHSA-f82v-jwr5-mffw
     coverage: full
-    checks: [playbook:nextjs_hardening.internal_header]
+    checks: [playbook:nextjs_internal_header]
     notes: The advisory's workaround is to stop x-middleware-subrequest from reaching the application.
     tests:
       block:
@@ -43,7 +43,7 @@ protections:
 
   - advisory: GHSA-4c39-4ccg-62r3
     coverage: partial
-    checks: [playbook:nextjs_hardening.action_body_too_large]
+    checks: [playbook:nextjs_action_body_too_large]
     notes: >-
       Refuses a request that carries a Next-Action header and a body over 5 MiB,
       the bound the advisory asks for. The engine's own max_action_bytes limit
@@ -56,7 +56,7 @@ protections:
 
   - advisory: GHSA-2464-fhr4-w9xw
     coverage: partial
-    checks: [playbook:nextjs_hardening.image_svg_source]
+    checks: [playbook:nextjs_image_svg_source]
     notes: >-
       Refuses image optimizer requests whose url parameter ends in .svg or
       .svgz, the input the advisory's librsvg flaw needs. An SVG served without
@@ -69,7 +69,7 @@ protections:
 
   - advisory: GHSA-2xp9-vwfh-vxw4
     coverage: partial
-    checks: [playbook:nextjs_hardening.image_internal_target]
+    checks: [playbook:nextjs_image_internal_target]
     notes: >-
       Refuses image optimizer targets that are not plain http(s) addresses
       (file:, backslash and scheme-relative forms) or that name the server's own
@@ -83,7 +83,7 @@ protections:
 
   - advisory: GHSA-cjq9-62q9-8jv4
     coverage: partial
-    checks: [playbook:nextjs_hardening.image_internal_target]
+    checks: [playbook:nextjs_image_internal_target]
     notes: >-
       Refuses image optimizer targets that name localhost, a cloud metadata host
       or an IP address literal (decimal, hex, IPv6). Names that resolve to a

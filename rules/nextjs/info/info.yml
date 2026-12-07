@@ -1,0 +1,45 @@
+# How the engine recognises Next.js and works out its version. Data only: the
+# engine reads these hints, nothing here is executed.
+#
+# The engine reads this file from `frameworks_dir` and learns, per site, from
+# traffic that already flows. Nothing probes the site. Playbooks of a framework
+# run only where it is detected (or not yet ruled out) and, once a version is
+# known, only for versions an advisory affects. See the engine's
+# docs/playbooks.md. scripts/validate.py checks the shape of this file.
+#
+# A signal is one of `in: request_path | request_header | response_header |
+# response_body` plus one test: `prefix`, `equals`, `exists: true` or `match`
+# (a regular expression). `response_body` is not read by the engine yet.
+name: nextjs
+
+# The package whose advisories apply (rules/nextjs/advisories.json is built from
+# it by scripts/sync_advisories.py). `also` lists packages whose advisories reach
+# the same applications: Next.js bundles the React Server Components packages.
+package:
+  ecosystem: npm
+  name: next
+  also: [react-server-dom-webpack, react-server-dom-turbopack, react-server-dom-parcel]
+
+# Framework recognition. A signal names where to look and what to match; the
+# engine counts the signals that fired and applies `threshold` of them.
+detect:
+  threshold: 1
+  signals:
+    - {in: response_header, name: x-powered-by, match: "Next.js", note: "Sent unless poweredByHeader is turned off."}
+    - {in: response_header, name: x-nextjs-cache, exists: true, note: "Seen on cached pages."}
+    - {in: request_path, prefix: /_next/static/, note: "Build assets; every Next.js build serves them."}
+    - {in: request_path, equals: /_next/image, note: "Image optimizer."}
+    - {in: response_body, media: text/html, match: '<script id="__NEXT_DATA__"', note: "Pages Router."}
+    - {in: response_body, media: text/html, match: "self.__next_f.push", note: "App Router."}
+
+# Router in use, when it can be told. Playbooks may narrow on it later.
+variants:
+  - {name: app_router, signal: {in: response_body, media: text/html, match: "self.__next_f.push"}}
+  - {name: pages_router, signal: {in: response_body, media: text/html, match: '<script id="__NEXT_DATA__"'}}
+
+# Version. Next.js does not announce its version in a response header, so there
+# may be nothing to read. Sources are tried in order; the first hit wins.
+version:
+  sources: []
+  # With no version known every protection applies (see README, Principles).
+  when_unknown: apply_all

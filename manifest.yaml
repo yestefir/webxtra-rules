@@ -6,13 +6,12 @@ general:
   - rules/general/request.yaml
   - rules/general/response.yaml
   - rules/general/user-agents.yaml
-# One folder per framework: rules/<name>/ with advisories.json and protections.yaml.
+# One folder per framework: rules/<name>/ holds
+#   info/info.yml     how the framework and its version are recognised
+#   advisories.json   published vulnerabilities (scripts/sync_advisories.py)
+#   protections.yaml  which advisories the WAF answers
+#   playbooks/<id>/   attack playbooks (*.wxs), one folder per CVE
+#                     (or GHSA id when there is no CVE); `hardening/` holds
+#                     checks that belong to no advisory
 frameworks:
-  # `also` lists packages whose advisories reach the same applications: Next.js
-  # bundles the React Server Components packages.
-  nextjs:
-    ecosystem: npm
-    package: next
-    also: [react-server-dom-webpack, react-server-dom-turbopack, react-server-dom-parcel]
-    # Attack playbooks (*.wxs) of the framework, relative to rules/<name>/.
-    playbooks: [playbooks/react2shell.wxs, playbooks/nextjs_hardening.wxs]
+  - nextjs

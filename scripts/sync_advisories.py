@@ -51,5 +51,6 @@ def sync(framework, ecosystem, package, also=()):
     print(f"{framework}: {len(items)} advisories")
 
 
-for name, spec in manifest["frameworks"].items():
-    sync(name, spec["ecosystem"], spec["package"], spec.get("also", ()))
+for name in manifest["frameworks"]:
+    info = yaml.safe_load((root / "rules" / name / "info" / "info.yml").read_text(encoding="utf-8"))["package"]
+    sync(name, info["ecosystem"], info["name"], info.get("also", ()))
