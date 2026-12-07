@@ -1,5 +1,6 @@
 # Layout of this repository. Raise `format` on any incompatible change.
 format: 1
+hot_format: 2
 min_engine: "0.1.0-alpha.6"
 # Rules for every site. These go into the signed bundle.
 commons:

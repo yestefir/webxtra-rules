@@ -62,11 +62,21 @@ Response rules are only compiled, not exercised.
 
 ## Releasing
 
-Push a tag `v<number>`, higher than the last one, on a commit of `main`.
+For a stable release, push a whole-number tag such as `v5` on a commit of
+`main`. For an optional hot update, tag a policy change with the next revision
+of the current stable version, such as `v4.1`, `v4.2`, or `v4.103`. Hot
+releases are marked as prereleases. A new stable version starts its own
+sequence at revision 1.
+
 GitHub Actions tests, waits for approval, signs `bundle.json` with the Ed25519 key kept in the
 `release` environment and publishes it. `signing.pub` is the public half; the
 engine has it built in. Anyone who can push a tag here can publish rules, so
 protect the account accordingly.
+
+Only engines that support hot packages and have
+`WAF_HOT_RULES_SET_ENABLED=true` follow the hot channel automatically.
+Stable bundles retain format 1. Hot bundles use format 2 with a numeric
+`version` and `revision` in the signed payload.
 
 ## Contributing
 
