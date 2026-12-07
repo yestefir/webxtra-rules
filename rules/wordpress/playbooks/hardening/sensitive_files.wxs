@@ -1,0 +1,56 @@
+# WordPress: files and endpoints that no visitor should reach
+#
+# Not tied to an advisory. A working site never serves these paths to the public:
+# a configuration backup, a debug log or a database dump leaks credentials, and
+# the installer lets whoever gets there first take the site over.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_sensitive_files {
+  title       "WordPress: configuration, backup and installer files"
+  description "Refuses requests for wp-config copies, debug logs, backup archives and the installer."
+  category    wordpress
+  severity    high
+  mode        block
+  key         ip
+  window      1h
+
+  # Editors and administrators leave copies of wp-config.php behind
+  # (wp-config.php.bak, wp-config.php~, wp-config.old, .wp-config.php.swp).
+  # The real file only ever runs as PHP and answers with an empty page.
+  stage config_copy {
+    when path ~ r"(?i)(?:^|/)\.?wp-config(?:[-._~][^/]*)?$"
+    do score +30, tag "wp-config-probe", deny
+  }
+
+  # The debug log can hold file paths, queries and tokens.
+  stage debug_log {
+    when path ~ r"(?i)^/wp-content/(?:debug\.log|uploads/(?:[^/]+/)*debug\.log)$"
+         or path ~ r"(?i)^/(?:error_log|php_errorlog|php_error\.log)$"
+    do score +20, tag "debug-log", deny
+  }
+
+  # Backup and migration plugins write archives into folders that are often
+  # served as static files.
+  stage backup_archive {
+    when path ~ r"(?i)^/wp-content/(?:updraft|ai1wm-backups|backups?-dup-(?:pro|lite)|backupwordpress-[^/]+|backup-db|backups?|wpvividbackups|uploads/(?:backup|backups|db-backup|backwpup-[^/]+|wp-clone))/"
+         or path ~ r"(?i)^/wp-content/uploads/(?:[^/]+/)*[^/]*\.(?:sql|sql\.gz|zip|tar|tar\.gz|tgz|bak|7z|rar)$"
+    do score +30, tag "backup-archive", deny
+  }
+
+  # The installer and the configuration wizard. On a site that is already
+  # installed they only answer "already installed"; on a half-set-up site they
+  # hand the database and the administrator account to the first caller.
+  # Run the installer yourself from an allowed address, or with the WAF in
+  # monitor mode.
+  stage installer {
+    when path ~ r"(?i)^/wp-admin/(?:install|setup-config)\.php$"
+         and (method != "GET" or query contains "step=")
+    do score +30, tag "installer-takeover", deny, block 1h
+  }
+
+  # Block repeated attempts, whichever of the stages above they hit.
+  escalate at 90 {
+    log "WordPress file probing reached the block threshold"
+    block 24h
+  }
+}

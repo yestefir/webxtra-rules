@@ -1,0 +1,68 @@
+# WordPress: what a visitor is expected to do
+#
+# Not tied to an advisory. A signed-out visitor reads pages, loads assets, posts
+# a comment, uses the login form and the public API. A signed-in user also uses
+# wp-admin. Requests outside that picture are not attacks on their own (plugins
+# add their own routes), so this playbook never refuses anything: it adds to a
+# score and logs when a visitor keeps stepping outside what a visitor does.
+# Watch the events in monitor mode, widen the lists for what your plugins use,
+# and only then give it teeth.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_expected_behavior {
+  title       "WordPress: requests outside normal visitor behavior"
+  description "Scores signed-out requests to the admin area, to write endpoints and to unusual files."
+  category    wordpress
+  severity    low
+  mode        monitor
+  key         ip
+  window      1h
+
+  # The admin area is for signed-in users. Assets and ajax are used by the
+  # front end as well and are left out.
+  stage anonymous_admin {
+    when path startswith "/wp-admin/"
+         and path !~ r"(?i)^/wp-admin/(?:admin-ajax\.php|admin-post\.php|load-(?:styles|scripts)\.php|css/|js/|images/|maint/)"
+         and not header("cookie") contains "wordpress_logged_in"
+    times 3 in 10m
+    do score +15, tag "anonymous-admin"
+  }
+
+  # Public API reads are normal. Writes belong to signed-in users, and to the
+  # form and shop plugins listed here, which accept them from visitors.
+  stage anonymous_api_write {
+    when method in ["POST", "PUT", "PATCH", "DELETE"]
+         and (path startswith "/wp-json/" or query contains "rest_route=")
+         and path !~ r"(?i)^/wp-json/(?:contact-form-7|jetpack|wc|wc-analytics|wpforms|forminator|fluentform|litespeed|wp/v2/comments|oembed)/"
+         and not header("cookie") contains "wordpress_logged_in"
+    times 3 in 10m
+    do score +20, tag "anonymous-api-write"
+  }
+
+  # A site serves pages; it does not take these.
+  stage unusual_method {
+    when method in ["PUT", "DELETE", "PATCH", "TRACE", "CONNECT"]
+         and not path startswith "/wp-json/"
+         and not header("cookie") contains "wordpress_logged_in"
+    do score +15, tag "unusual-method"
+  }
+
+  # PHP in the site root other than the files WordPress itself ships.
+  stage unknown_root_php {
+    when path ~ r"(?i)^/[^/]+\.php$"
+         and path !~ r"(?i)^/(?:index|wp-login|wp-cron|xmlrpc|wp-comments-post|wp-signup|wp-activate|wp-trackback|wp-mail|wp-blog-header|wp-load|wp-settings|wp-links-opml)\.php$"
+    times 2 distinct path in 10m
+    do score +20, tag "unknown-root-php"
+  }
+
+  # Back-end files with nothing to serve a visitor.
+  stage internal_php {
+    when path ~ r"(?i)^/wp-includes/.*\.php$"
+         or path ~ r"(?i)^/wp-admin/(?:includes|network|user)/.*\.php$"
+    do score +10, tag "internal-php"
+  }
+
+  escalate at 60 {
+    log "Visitor keeps stepping outside normal WordPress behavior"
+  }
+}

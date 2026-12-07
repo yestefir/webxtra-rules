@@ -1,0 +1,70 @@
+# WordPress: finding accounts, plugins and themes before the attack
+#
+# Not tied to an advisory. An attacker first learns who can log in and which
+# plugins are installed, then looks for a known flaw in one of them. Neither
+# step is an attack on its own, so these stages only add to a score; the chain
+# playbook turns them into a verdict.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_reconnaissance {
+  title       "WordPress: account and plugin enumeration"
+  description "Notices requests that list user names, installed plugins and themes."
+  category    wordpress
+  severity    medium
+  mode        block
+  key         ip
+  window      1h
+
+  # /?author=1, /?author=2, ... redirects to /author/<login>/ and shows the name.
+  stage author_ids {
+    when method == "GET"
+         and query ~ r"(?:^|&)author=\d+"
+    times 4 distinct query in 10m
+    do score +25, tag "author-enumeration"
+  }
+
+  # The REST API lists users to anyone who is not signed in, unless the site
+  # hides it. The block editor asks for this only with a login cookie.
+  stage rest_users {
+    when method == "GET"
+         and (path startswith "/wp-json/wp/v2/users"
+              or query ~ r"(?:^|&)rest_route=/?wp/v2/users")
+         and not header("cookie") contains "wordpress_logged_in"
+    times 3 in 10m
+    do score +25, tag "rest-user-listing"
+  }
+
+  # The login error tells a wrong name from a wrong password, and oEmbed and
+  # sitemaps expose authors; a scanner asks for several of them in a row.
+  stage author_sitemaps {
+    when path ~ r"(?i)^/(?:wp-sitemap-users-\d+\.xml|author-sitemap\.xml)$"
+    do score +5, tag "author-sitemap"
+  }
+
+  # Each plugin and theme names itself in readme.txt, with its version.
+  stage plugin_readmes {
+    when method == "GET"
+         and path ~ r"(?i)^/wp-content/(?:plugins|themes)/[^/]+/(?:readme\.txt|changelog\.txt|license\.txt|readme\.md)$"
+    times 6 distinct path in 10m
+    do score +30, tag "plugin-enumeration"
+  }
+
+  # Directories asked for one by one to see which exist.
+  stage plugin_directories {
+    when method == "GET"
+         and path ~ r"(?i)^/wp-content/(?:plugins|themes|mu-plugins)/[^/.]+/?$"
+    times 8 distinct path in 10m
+    do score +25, tag "directory-enumeration"
+  }
+
+  # Version leaks that scanners read first.
+  stage version_files {
+    when path ~ r"(?i)^/(?:readme\.html|license\.txt|wp-links-opml\.php|wp-includes/version\.php|wp-admin/install\.php|wp-admin/upgrade\.php)$"
+    do score +10, tag "version-probe"
+  }
+
+  escalate at 80 {
+    log "WordPress enumeration reached the block threshold"
+    block 6h
+  }
+}

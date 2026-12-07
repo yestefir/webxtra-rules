@@ -159,6 +159,24 @@ def main():
         failures += run(binary, upstream, cases, root / "rules")
         total += len(cases)
 
+        extra = root / "rules" / framework / "tests.yaml"
+        if extra.exists():
+            checks = yaml.safe_load(extra.read_text(encoding="utf-8"))
+            allowed = [(f"{framework} playbooks", "allow", case) for case in checks.get("allow", []) for _ in range(case.get("repeat", 1))]
+            failures += run(binary, upstream, allowed, root / "rules")
+            total += len(allowed)
+            # A playbook bans the visitor it stops, so each attack gets a fresh
+            # engine. A case with `steps` sends them in order and judges the last.
+            for case in checks.get("block", []):
+                steps = [
+                    step for step in (case.get("steps") or [case])
+                    for _ in range(step.get("repeat", 1))
+                ]
+                labelled = [(case.get("name", "setup"), "any", step) for step in steps[:-1]]
+                labelled.append((case.get("name", f"{framework} playbooks"), "block", steps[-1]))
+                failures += run(binary, upstream, labelled, root / "rules")
+                total += 1
+
     scoped_failures, scoped_total = scoped_by_version(binary, upstream, root / "rules")
     failures += scoped_failures
     total += scoped_total

@@ -1,0 +1,6 @@
+# WordPress core has no advisories in the GitHub Advisory Database, so nothing is
+# listed here. The checks that apply to WordPress sites are the playbooks in
+# playbooks/hardening/, tested by tests.yaml in this folder.
+package: johnpbloch/wordpress
+
+protections: []

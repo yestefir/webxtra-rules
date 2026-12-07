@@ -15,3 +15,4 @@ general:
 #                     checks that belong to no advisory
 frameworks:
   - nextjs
+  - wordpress

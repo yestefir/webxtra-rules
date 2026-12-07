@@ -1,0 +1,33 @@
+# How the engine recognises WordPress and works out its version. Data only: the
+# engine reads these hints, nothing here is executed. See rules/nextjs/info/info.yml
+# for the meaning of the fields.
+#
+# Only signals that come from the site's own RESPONSES are used. A request path
+# such as /wp-content/ is something scanners send to every site, so it would make
+# a Next.js site look like WordPress and switch these playbooks on there.
+name: wordpress
+
+# WordPress core is not in the GitHub Advisory Database, so advisories.json is
+# empty and every protection here lives in playbooks/hardening/ (no version
+# needed: they describe attacker behaviour, not one flaw).
+package:
+  ecosystem: composer
+  name: johnpbloch/wordpress
+
+detect:
+  threshold: 1
+  signals:
+    - {in: response_header, name: link, match: 'rel="https://api\.w\.org/"', note: "REST API discovery header, sent on every front-end page."}
+    - {in: response_header, name: x-pingback, exists: true, note: "Sent while XML-RPC pingbacks are on."}
+    - {in: response_body, media: text/html, match: '/wp-content/(?:themes|plugins|uploads)/', note: "Theme and plugin assets in the page head."}
+    - {in: response_body, media: text/html, match: '<meta name="generator" content="WordPress', note: "Generator tag, often removed."}
+    - {in: response_body, media: text/html, match: '/wp-includes/', note: "Core scripts such as wp-emoji and jquery."}
+
+# Version, when the page still carries it. Many sites remove the generator tag;
+# then the version stays unknown and every protection applies.
+version:
+  sources:
+    - in: response_body
+      media: text/html
+      match: '<meta name="generator" content="WordPress ([0-9][0-9A-Za-z.\-]*)'
+  when_unknown: apply_all
