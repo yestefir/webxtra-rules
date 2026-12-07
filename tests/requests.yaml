@@ -10,7 +10,7 @@ block:
   - {method: POST, path: /search, headers: {content-type: application/x-www-form-urlencoded}, body: "q=1+union+select+1,2,3"}
   - {path: /, headers: {user-agent: sqlmap/1.8}}
   - {path: /, headers: {user-agent: Nikto/2.5}}
-  # Eylül-Aralık 2026: yöntem ve tarayıcı davranışına göre kurallar
+  # September–December 2026 rules grouped by method and browser behavior
   - {path: /core/install.php}
   - {path: /core/install.php/foo}
   - {path: /core/CHANGELOG.txt}
