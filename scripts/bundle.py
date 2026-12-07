@@ -11,22 +11,19 @@ import pathlib
 import sys
 
 import yaml
+from rule_sources import common_rules, framework_files
 
 root = pathlib.Path(__file__).resolve().parent.parent
 manifest = yaml.safe_load((root / "manifest.yaml").read_text(encoding="utf-8"))
 
-frameworks = {}
-for name in manifest.get("frameworks", []):
-    folder = root / "rules" / name
-    paths = [folder / "info" / "info.yml", folder / "advisories.json", *sorted(folder.glob("playbooks/*/*.wxs"))]
-    for path in paths:
-        frameworks[path.relative_to(root / "rules").as_posix()] = path.read_text(encoding="utf-8")
-
 bundle = {
     "format": manifest["format"],
     "version": int(sys.argv[1]),
-    "files": {pathlib.Path(p).name: (root / p).read_text(encoding="utf-8") for p in manifest["general"]},
-    "frameworks": frameworks,
+    "files": {
+        name: yaml.safe_dump(document, allow_unicode=True, sort_keys=False)
+        for name, document in common_rules(manifest)
+    },
+    "frameworks": dict(framework_files(manifest)),
 }
 (root / "dist").mkdir(exist_ok=True)
 text = json.dumps(bundle, ensure_ascii=False)

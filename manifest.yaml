@@ -2,10 +2,17 @@
 format: 1
 min_engine: "0.1.0-alpha.6"
 # Rules for every site. These go into the signed bundle.
-general:
-  - rules/general/request.yaml
-  - rules/general/response.yaml
-  - rules/general/user-agents.yaml
+commons:
+  request.yaml:
+    - rules/commons/sql-injection.yaml
+    - rules/commons/request.yaml
+  response.yaml:
+    - rules/commons/response.yaml
+  user-agents.yaml:
+    - rules/commons/user-agents.yaml
+  playbooks:
+    wordpress/playbooks/hardening/login.wxs: rules/commons/brute-force/wordpress/login.wxs
+    wordpress/playbooks/hardening/xmlrpc.wxs: rules/commons/brute-force/wordpress/xmlrpc.wxs
 # One folder per framework: rules/<name>/ holds
 #   info/info.yml     how the framework and its version are recognised
 #   advisories.json   published vulnerabilities (scripts/sync_advisories.py)
