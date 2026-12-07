@@ -1,11 +1,11 @@
-# Next.js: gelistirme sunucusu uclari
+# Next.js: development server endpoints
 #
 # Not tied to an advisory: a production site never serves these paths.
 # This file describes what to look for. It contains no exploit.
 
 playbook nextjs_development_endpoint {
-  title       "Next.js: gelistirme sunucusu uclari"
-  description "Hot-reload soketi ve kaynak cerceveleri gibi gelistirme uclarini reddeder."
+  title       "Next.js: development server endpoints"
+  description "Rejects requests to development endpoints such as the hot reload socket and source frame endpoints."
   category    nextjs
   severity    high
   mode        block

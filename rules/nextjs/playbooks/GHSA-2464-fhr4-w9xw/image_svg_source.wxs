@@ -1,11 +1,11 @@
-# Next.js: gorsel optimizasyonunda SVG kaynagi
+# Next.js: SVG image optimization sources
 #
 # The advisory has no CVE, so the folder carries its GHSA id.
 # This file describes what to look for. It contains no exploit.
 
 playbook nextjs_image_svg_source {
-  title       "Next.js: gorsel optimizasyonunda SVG kaynagi"
-  description "SVG kaynakli gorsel optimizasyon isteklerini reddeder (GHSA-2464-fhr4-w9xw)."
+  title       "Next.js: SVG image optimization sources"
+  description "Rejects image optimization requests with SVG sources (GHSA-2464-fhr4-w9xw)."
   category    nextjs
   severity    medium
   mode        block
