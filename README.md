@@ -14,13 +14,17 @@ Detection rules and vulnerability data for
 | `rules/<framework>/advisories.json` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
 | `rules/<framework>/protections.yaml` | Which advisories the WAF mitigates, how far, with example requests | By hand |
 | `rules/<framework>/info/info.yml` | How the framework and its version are recognised, and which package its advisories come from. Read by the engine through `frameworks_dir` | By hand |
-| `rules/<framework>/playbooks/<id>/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). One folder per CVE, or per GHSA id when there is no CVE; `hardening/` holds checks tied to no advisory. Loaded by the engine through `frameworks_dir` (point it at `rules/`); not part of the signed bundle yet | By hand |
+| `rules/<framework>/playbooks/<id>/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). One folder per CVE, or per GHSA id when there is no CVE; `hardening/` holds checks tied to no advisory. Loaded by the engine through `frameworks_dir`; the signed bundle carries it too | By hand |
 | `manifest.yaml` | Format version, general files and frameworks | By hand |
 
 Frameworks so far: `nextjs`. To add one, name it under `frameworks` in the
 manifest, write its `info/info.yml`, run the sync script and write its
 `protections.yaml`. The signed
-bundle currently carries only the general rules.
+bundle carries the general rules and, for each framework, `info.yml`, `advisories.json`
+and the playbooks (`protections.yaml` stays in this repository). The engine checks the
+framework files like its own before installing them into `<rules_dir>/frameworks`, so set
+`frameworks_dir` to that folder when you use `rule_updates`. Engines that predate the
+field install only the general rules.
 
 An advisory is **not covered** unless it is listed under `protections`. Those
 under `unmitigated` were reviewed and have no WAF answer; the rest are not yet
