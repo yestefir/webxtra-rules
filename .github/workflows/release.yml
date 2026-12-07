@@ -23,9 +23,14 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml==6.0.2
       - name: Check the tag
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[1-9][0-9]*$ ]] || { echo "tag must be v<number>"; exit 1; }
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "tag is not on main"; exit 1; }
+          channel=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            python scripts/check_release_tag.py "$GITHUB_REF_NAME")
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
       - run: python scripts/bundle.py "${GITHUB_REF_NAME#v}"
       - name: Sign and verify
         env:
@@ -39,4 +44,11 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/bundle.json dist/bundle.json.sig --verify-tag --title "Rules $GITHUB_REF_NAME" --notes "Signed rule bundle."
+          RULE_CHANNEL: ${{ steps.version.outputs.channel }}
+        run: |
+          if [[ "$RULE_CHANNEL" == hot ]]; then
+            flags=(--prerelease --latest=false)
+          else
+            flags=(--latest)
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/bundle.json dist/bundle.json.sig --verify-tag --title "Rules $GITHUB_REF_NAME" --notes "Signed rule bundle." "${flags[@]}"
