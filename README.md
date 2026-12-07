@@ -71,4 +71,5 @@ against the engine.
 
 ## License
 
-See [LICENSE](LICENSE). Advisory data keeps its own license, CC BY 4.0.
+Webxtra Rules is licensed under the [MIT License](LICENSE). Upstream advisory
+data is licensed under CC BY 4.0.
