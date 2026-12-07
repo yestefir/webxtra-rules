@@ -9,7 +9,9 @@
 #
 # A signal is one of `in: request_path | request_header | response_header |
 # response_body` plus one test: `prefix`, `equals`, `exists: true` or `match`
-# (a regular expression). `response_body` is not read by the engine yet.
+# (a regular expression). `response_body` reads the first 64 KiB of an
+# uncompressed HTML response, or, with `path_prefix`, of an HTML or JavaScript
+# response to a request under that path.
 name: nextjs
 
 # The package whose advisories apply (rules/nextjs/advisories.json is built from
@@ -37,9 +39,16 @@ variants:
   - {name: app_router, signal: {in: response_body, media: text/html, match: "self.__next_f.push"}}
   - {name: pages_router, signal: {in: response_body, media: text/html, match: '<script id="__NEXT_DATA__"'}}
 
-# Version. Next.js does not announce its version in a response header, so there
-# may be nothing to read. Sources are tried in order; the first hit wins.
+# Version. Next.js sends no version header, but the client script of the App
+# Router sets `window.next={version:"15.1.0",appDir:!0}` (seen at the start of a
+# chunk under /_next/static/chunks/ in a build of 15.1.0). The engine reads it
+# as the chunk passes through. The Pages Router keeps the version in a variable
+# first, so a site that only uses it stays unknown. Sources are tried in order;
+# the first hit wins.
 version:
-  sources: []
+  sources:
+    - in: response_body
+      path_prefix: /_next/static/
+      match: 'window\.next\s*=\s*\{\s*version\s*:\s*"([0-9][0-9A-Za-z.\-]*)"'
   # With no version known every protection applies (see README, Principles).
   when_unknown: apply_all

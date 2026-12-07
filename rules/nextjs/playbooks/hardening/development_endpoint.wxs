@@ -12,15 +12,6 @@ playbook nextjs_development_endpoint {
   key         ip
   window      10s
 
-  # Middleware talks to itself with these headers. A client that sends one is
-  # trying to skip middleware (GHSA-f82v-jwr5-mffw).
-  stage internal_header {
-    when header("x-middleware-subrequest") exists
-         or header("x-middleware-subrequest-id") exists
-         or header("x-middleware-override-headers") exists
-    do deny
-  }
-
   # Development servers expose the hot-reload socket and source frames.
   stage development_endpoint {
     when path startswith "/__nextjs"

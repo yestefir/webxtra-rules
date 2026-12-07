@@ -2,6 +2,7 @@
 import http.client
 import http.server
 import json
+import re
 import pathlib
 import socket
 import subprocess
@@ -22,10 +23,17 @@ def load(path):
 class Upstream(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.rfile.read(int(self.headers.get("content-length") or 0))
+        # /_next/static/chunks/v-<version>.js stands for the client script that
+        # announces the Next.js version.
+        match = re.fullmatch(r"/_next/static/chunks/v-([0-9.]+)\.js", self.path)
+        body = b"ok"
         self.send_response(200)
-        self.send_header("content-length", "2")
+        if match:
+            body = b'var a=1;window.next={version:"' + match.group(1).encode() + b'",appDir:!0},b()'
+            self.send_header("content-type", "application/javascript")
+        self.send_header("content-length", str(len(body)))
         self.end_headers()
-        self.wfile.write(b"ok")
+        self.wfile.write(body)
 
     do_POST = do_GET
 
@@ -64,7 +72,7 @@ def send(port, case):
         connection.close()
 
 
-def run(binary, upstream_port, cases, frameworks=None):
+def run(binary, upstream_port, cases, frameworks=None, setup=None):
     port = free_port()
     with tempfile.TemporaryDirectory() as directory:
         config = pathlib.Path(directory) / "waf.yml"
@@ -92,6 +100,8 @@ def run(binary, upstream_port, cases, frameworks=None):
                         sys.exit("the engine did not start listening")
                     time.sleep(0.2)
             failures = 0
+            if setup:
+                setup(port)
             for label, expected, case in cases:
                 status = send(port, case)
                 blocked = status in (403, 413)
@@ -102,6 +112,26 @@ def run(binary, upstream_port, cases, frameworks=None):
         finally:
             engine.kill()
             engine.wait()
+
+
+def read_script(version):
+    """Fetch the version script through the engine so it can read the body."""
+    def fetch(port):
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        connection.request("GET", f"/_next/static/chunks/v-{version}.js", headers={"host": "waf.test", "user-agent": "Mozilla/5.0"})
+        connection.getresponse().read()
+        connection.close()
+    return fetch
+
+
+def scoped_by_version(binary, upstream, framework):
+    """A playbook runs only for a version its advisory affects."""
+    # GHSA-f82v-jwr5-mffw (CVE-2025-29927) affects 15.0.0 up to 15.2.3.
+    attack = {"path": "/", "headers": {"x-middleware-subrequest": "middleware"}}
+    failures = 0
+    for version, expected in (("15.1.0", "block"), ("15.2.3", "allow"), ("99.0.0", "allow")):
+        failures += run(binary, upstream, [(f"version {version}", expected, attack)], framework, read_script(version))
+    return failures, 3
 
 
 def main():
@@ -128,6 +158,10 @@ def main():
         cases.sort(key=lambda case: case[1] == "block")
         failures += run(binary, upstream, cases, root / "rules")
         total += len(cases)
+
+    scoped_failures, scoped_total = scoped_by_version(binary, upstream, root / "rules")
+    failures += scoped_failures
+    total += scoped_total
 
     server.shutdown()
     print(f"{total - failures}/{total} requests behaved as expected")
