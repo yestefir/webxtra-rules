@@ -1,0 +1,88 @@
+version: 1
+kind: request
+
+patterns:
+  - name: sqli-union-select
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects UNION-based SQL injection.
+    targets: [path, query, body]
+    pattern: '(?i)\bunion\b[\s/*+()]+(?:(?:all|distinct)[\s/*+()]+)?\bselect\b'
+  - name: sqli-quote-or-eq
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects attempts to alter SQL conditions through injected comparisons.
+    targets: [path, query, body]
+    pattern: '(?i)[''\"]\s*(?:or|and)\s+[''\"]?[\w@]+[''\"]?\s*(?:=|<|>|like|ilike)\s*[''\"]?[\w@%_]+'
+  - name: sqli-boolean-tautology
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects tautology-based SQL injection.
+    targets: [path, query, body]
+    pattern: '(?i)\b(?:or|and)(?:\s|/\*[\s\S]{0,64}?\*/)+\d+(?:\s|/\*[\s\S]{0,64}?\*/)*=(?:\s|/\*[\s\S]{0,64}?\*/)*\d+'
+  - name: sqli-time-based
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects time-based SQL injection.
+    targets: [path, query, body]
+    pattern: '(?i)\bsleep\(|\bsleep\s+\(\s*(?:[\d(@+-]|if\s*\(|select\b)|\bpg_sleep\s*\(|\bbenchmark\s*\(\s*\d|\bwaitfor\s+delay\b'
+  - name: sqli-error-based-xml
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects error-based SQL injection involving XML functions.
+    targets: [path, query, body]
+    pattern: '(?i)\b(?:extractvalue|updatexml)\s*\([^,]{1,128},\s*concat\s*\('
+  - name: sqli-stacked-query
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects stacked SQL statements.
+    targets: [path, query, body]
+    pattern: '(?i);\s*(?:select\s*(?:[*@''"(\d]|(?:distinct|all)\s|top\s+\d|case\s+when\b|[\w.]+\s*(?:,|\(|;|--|#|/\*|from\b))|insert\s+(?:ignore\s+)?into\b|update\s+[\w.`"\[\]]+\s+set\b|delete\s+from\b|(?:drop|alter)\s+(?:temporary\s+)?(?:table|database|schema|view|index|procedure|function|trigger|user|column|role|sequence|event|session|system)\b|truncate\s+(?:table\b|[\w.`"]+\s*(?:;|--|#|$))|create\s+(?:or\s+replace\s+)?(?:(?:temporary|temp)\s+)?(?:table|database|schema|view|index|procedure|function|trigger|user|role|sequence|type|extension)\b)'
+  - name: sqli-comment-terminator
+    category: sql_injection
+    detector: libinjection
+    severity: medium
+    description: Detects SQL injection that attempts to truncate the original query.
+    targets: [path, query, body]
+    pattern: '(?i)\b\w+[''"]\s*--|\b\w+''\s*#|\b\w+"(?:#|\s+#\s*$)|''\s*--'
+  - name: sqli-information-schema
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects SQL injection targeting database system catalogs.
+    targets: [path, query, body]
+    pattern: '(?i)\binformation_schema\b|\bsysobjects\b|\bpg_catalog\b'
+  - name: sqli-exec-sp
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects SQL injection targeting stored procedures or extended commands.
+    targets: [path, query, body]
+    pattern: '(?i)\b(exec|execute)\s+(xp|sp)_\w+'
+  - name: sqli-database-version
+    category: sql_injection
+    detector: libinjection
+    severity: medium
+    description: Detects attempts to discover the database version through SQL injection.
+    targets: [path, query, body]
+    pattern: '(?i)@@version\b|\b(version|database)\s*\(\s*\)'
+  - name: sqli-document-operator
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects document database query operator injection.
+    targets: [path, query, body]
+    pattern: '(?i)[\"''?]?\$(where|regex|gt|gte|lt|lte|ne|in|nin|exists)[\"''?]?\s*:'
+  - name: sqli-file-io
+    category: sql_injection
+    detector: libinjection
+    severity: high
+    description: Detects SQL injection targeting file access.
+    targets: [path, query, body]
+    pattern: '(?i)\bload_file\s*\(|\binto\s+(?:out|dump)file\b'

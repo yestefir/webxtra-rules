@@ -22,6 +22,16 @@ allow:
   - {path: /wp-admin/options-general.php, headers: {cookie: wordpress_logged_in_x=1}}
   - {method: POST, path: /wp-json/contact-form-7/v1/contact-forms/1/feedback, headers: {content-type: application/x-www-form-urlencoded}, body: "a=b"}
   - {method: POST, path: /wp-comments-post.php, headers: {content-type: application/x-www-form-urlencoded}, body: "comment=hello&author=a"}
+monitor:
+  - rule: wordpress_expected_behavior:anonymous_api_write
+    path: /wp-json/wp/v2/posts
+    steps:
+      - {method: POST, path: /wp-json/wp-statistics/v2/hit, repeat: 3}
+      - {method: POST, path: /wp-json/initmanga/v1/paragraph-comment-counts, repeat: 3}
+      - {method: POST, path: /wp-json/initvico/v1/count, repeat: 3}
+      - {method: POST, path: "/?rest_route=%2Fcustom%2Fv1%2Fsubmit", repeat: 3}
+      - {method: POST, path: /wp-json/wp/v2/comments, repeat: 3}
+      - {method: POST, path: /wp-json/wp/v2/posts, repeat: 3}
 block:
   - name: wp-config backup copy
     path: /wp-config.php.bak
@@ -48,6 +58,9 @@ block:
   - name: xmlrpc credential calls repeated
     steps:
       - {method: POST, path: /xmlrpc.php, headers: {content-type: text/xml}, body: "<methodCall><methodName>wp.getUsersBlogs</methodName></methodCall>", repeat: 13}
+  - name: xmlrpc new post credential calls repeated
+    steps:
+      - {method: POST, path: /xmlrpc.php, headers: {content-type: text/xml}, body: "<methodCall><methodName>metaWeblog.newPost</methodName></methodCall>", repeat: 12}
   - name: login form guessing
     steps:
       - {method: POST, path: /wp-login.php, headers: {content-type: application/x-www-form-urlencoded}, body: "log=a&pwd=b", repeat: 13}

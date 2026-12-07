@@ -5,6 +5,7 @@ import re
 import sys
 
 import yaml
+from rule_sources import common_rules, framework_playbooks
 
 root = pathlib.Path(__file__).resolve().parent.parent
 errors = []
@@ -17,16 +18,21 @@ def load(name):
 
 manifest = load("manifest.yaml")
 seen = set()
-for name in manifest["general"]:
-    doc = load(name)
-    if doc.get("version") != 1 or doc.get("kind") not in {"request", "response", "user_agents"}:
-        errors.append(f"{name}: bad version or kind")
+for destination in manifest["commons"].get("playbooks", {}):
+    if destination.split("/", 1)[0] not in manifest["frameworks"]:
+        errors.append(f"{destination}: unknown framework")
+for name, doc in common_rules(manifest):
     for rule in doc.get("patterns") or []:
         missing = [k for k in ("name", "category", "severity", "pattern") if not rule.get(k)]
         if missing:
             errors.append(f"{name}: {rule.get('name')}: missing {missing}")
         if rule.get("name") in seen:
             errors.append(f"{name}: duplicate rule {rule['name']}")
+        detector = rule.get("detector")
+        if detector is not None and (
+            doc["kind"] != "request" or detector not in ("regex", "libinjection", "xss_entities", "ssrf_urls")
+        ):
+            errors.append(f"{name}: {rule.get('name')}: unsupported detector {detector}")
         seen.add(rule.get("name"))
 
 total = 0
@@ -65,10 +71,11 @@ for framework in manifest["frameworks"]:
     checks = {f"rule:{rule_name}" for rule_name in seen}
     # playbooks/<CVE or GHSA id>/*.wxs; `hardening` holds checks tied to no advisory.
     playbook_names = {}
-    for source in sorted((root / base / "playbooks").rglob("*.wxs")):
+    for destination, source in sorted(framework_playbooks(manifest, framework).items()):
         where = source.relative_to(root).as_posix()
-        folder = source.parent.name
-        if source.parent.parent.name != "playbooks":
+        layout = pathlib.PurePosixPath(destination)
+        folder = layout.parent.name
+        if layout.parent.parent.name != "playbooks":
             errors.append(f"{where}: must sit directly in playbooks/<id>/")
         elif folder != "hardening" and folder not in cves and folder not in known:
             errors.append(f"{where}: folder {folder} is neither a CVE nor an advisory id")

@@ -6,7 +6,7 @@
 package: next
 
 # `checks` name data in this repository: `playbook:<name>[.<stage>]` is a stage of
-# a playbook under playbooks/, `rule:<name>` a rule in rules/general.
+# a playbook under playbooks/, `rule:<name>` a rule in rules/commons.
 
 protections:
   # React2Shell. CVE-2025-66478 was the Next.js name for the same flaw; it has no

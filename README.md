@@ -10,12 +10,13 @@ Detection rules and vulnerability data for
 
 | Path | Content | Maintained |
 |---|---|---|
-| `rules/general/` | Request, response and user agent patterns for every site | By hand |
+| `rules/commons/` | SQL injection, other request and response signatures, and User-Agent patterns | By hand |
+| `rules/commons/brute-force/wordpress/` | WordPress login and XML-RPC credential-abuse playbooks | By hand |
 | `rules/<framework>/advisories.json` | Published vulnerabilities and affected versions, from the [GitHub Advisory Database](https://github.com/advisories) (CC BY 4.0) | `scripts/sync_advisories.py` |
 | `rules/<framework>/protections.yaml` | Which advisories the WAF mitigates, how far, with example requests | By hand |
 | `rules/<framework>/info/info.yml` | How the framework and its version are recognised, and which package its advisories come from. Read by the engine through `frameworks_dir` | By hand |
 | `rules/<framework>/playbooks/<id>/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). One folder per CVE, or per GHSA id when there is no CVE; `hardening/` holds checks tied to no advisory. Loaded by the engine through `frameworks_dir`; the signed bundle carries it too | By hand |
-| `manifest.yaml` | Format version, general files and frameworks | By hand |
+| `manifest.yaml` | Format version, common rule order, playbook destinations and frameworks | By hand |
 
 Frameworks so far: `nextjs` and `wordpress`. WordPress core has no published advisories, so its folder
 holds attack-chain playbooks only (sensitive files, web shells, XML-RPC and login abuse, enumeration, and a
@@ -25,9 +26,14 @@ manifest, write its `info/info.yml`, run the sync script and write its
 `protections.yaml`. The signed
 bundle carries the general rules and, for each framework, `info.yml`, `advisories.json`
 and the playbooks (`protections.yaml` stays in this repository). The engine checks the
-framework files like its own before installing them into `<rules_dir>/frameworks`, so set
+framework files before installing them into `<rules_dir>/frameworks`, so set
 `frameworks_dir` to that folder when you use `rule_updates`. Engines that predate the
 field install only the general rules.
+
+For local development, run `python scripts/rule_sources.py dist/local-rules`
+with an empty destination. Use that directory as `rules_dir` and its
+`frameworks/` child as `frameworks_dir`. This produces the same layout as a
+signed release, including the WordPress playbooks sourced from `commons`.
 
 An advisory is **not covered** unless it is listed under `protections`. Those
 under `unmitigated` were reviewed and have no WAF answer; the rest are not yet

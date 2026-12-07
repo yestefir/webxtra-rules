@@ -29,7 +29,7 @@ playbook wordpress_xmlrpc {
   stage credential_calls {
     when method == "POST"
          and path == "/xmlrpc.php"
-         and body ~ r"(?is)<methodName>\s*(?:wp\.getUsersBlogs|wp\.getUsers|wp\.getAuthors|blogger\.getUsersBlogs|metaWeblog\.getRecentPosts|wp\.getOptions)\s*</methodName>"
+         and body ~ r"(?is)<methodName>\s*(?:wp\.getUsersBlogs|wp\.getUsers|wp\.getAuthors|blogger\.getUsersBlogs|metaWeblog\.(?:getRecentPosts|newPost)|wp\.getOptions)\s*</methodName>"
     times 12 in 10m
     do score +40, tag "xmlrpc-credential-guessing", deny, block 6h
   }

@@ -5,8 +5,6 @@
 # wp-admin. Requests outside that picture are not attacks on their own (plugins
 # add their own routes), so this playbook never refuses anything: it adds to a
 # score and logs when a visitor keeps stepping outside what a visitor does.
-# Watch the events in monitor mode, widen the lists for what your plugins use,
-# and only then give it teeth.
 # This file describes what to look for. It contains no exploit.
 
 playbook wordpress_expected_behavior {
@@ -28,12 +26,13 @@ playbook wordpress_expected_behavior {
     do score +15, tag "anonymous-admin"
   }
 
-  # Public API reads are normal. Writes belong to signed-in users, and to the
-  # form and shop plugins listed here, which accept them from visitors.
+  # These WordPress core routes require authentication for mutations.
+  # Plugin methods have their own permissions and can use POST for reads.
   stage anonymous_api_write {
     when method in ["POST", "PUT", "PATCH", "DELETE"]
-         and (path startswith "/wp-json/" or query contains "rest_route=")
-         and path !~ r"(?i)^/wp-json/(?:contact-form-7|jetpack|wc|wc-analytics|wpforms|forminator|fluentform|litespeed|wp/v2/comments|oembed)/"
+         and (path ~ r"(?i)^/wp-json/wp/v2/(?:(?:posts|pages|media|users|categories|tags)(?:/[0-9]+)?|users/me|settings)/?$"
+              or (path ~ r"(?i)^/(?:index\.php)?$"
+                  and query ~ r"(?i)(?:^|&)rest_route=/wp/v2/(?:(?:posts|pages|media|users|categories|tags)(?:/[0-9]+)?|users/me|settings)/?(?:&|$)"))
          and not header("cookie") contains "wordpress_logged_in"
     times 3 in 10m
     do score +20, tag "anonymous-api-write"

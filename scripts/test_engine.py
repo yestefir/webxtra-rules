@@ -12,6 +12,7 @@ import threading
 import time
 
 import yaml
+from rule_sources import materialize
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
@@ -72,16 +73,19 @@ def send(port, case):
         connection.close()
 
 
-def run(binary, upstream_port, cases, frameworks=None, setup=None):
+def run(binary, upstream_port, cases, layout, frameworks=False, setup=None, monitor=None):
     port = free_port()
     with tempfile.TemporaryDirectory() as directory:
         config = pathlib.Path(directory) / "waf.yml"
         site = {"name": "test", "listen": f"127.0.0.1:{port}", "upstream": f"http://127.0.0.1:{upstream_port}"}
-        extra = {"frameworks_dir": str(frameworks)} if frameworks else {}
+        extra = {"frameworks_dir": str(layout / "frameworks")} if frameworks else {}
+        events = pathlib.Path(directory) / "events.jsonl"
+        if monitor:
+            extra["log"] = {"file": str(events)}
         config.write_text(json.dumps({
             **extra,
             "sites": [site],
-            "rules_dir": str(root / "rules" / "general"),
+            "rules_dir": str(layout),
             "mode": "block",
             "rate_limit": {"enabled": False},
             "limits": {"max_body_bytes": 10 << 20},
@@ -108,6 +112,23 @@ def run(binary, upstream_port, cases, frameworks=None, setup=None):
                 if (expected == "block" and not blocked) or (expected == "allow" and status != 200):
                     failures += 1
                     print(f"FAIL {label}: expected {expected}, got {status}: {case}")
+            if monitor:
+                deadline = time.monotonic() + 5
+                paths = []
+                while time.monotonic() < deadline:
+                    if events.exists():
+                        lines = events.read_text(encoding="utf-8").split("\n")[:-1]
+                        paths = [
+                            event["path"]
+                            for event in map(json.loads, lines)
+                            if event["rule"] == monitor["rule"]
+                        ]
+                    if monitor["path"] in paths:
+                        break
+                    time.sleep(0.05)
+                if paths != [monitor["path"]]:
+                    failures += 1
+                    print(f'FAIL {monitor["rule"]}: expected one event on {monitor["path"]}, got {paths}')
             return failures
         finally:
             engine.kill()
@@ -124,17 +145,17 @@ def read_script(version):
     return fetch
 
 
-def scoped_by_version(binary, upstream, framework):
+def scoped_by_version(binary, upstream, layout):
     """A playbook runs only for a version its advisory affects."""
     # GHSA-f82v-jwr5-mffw (CVE-2025-29927) affects 15.0.0 up to 15.2.3.
     attack = {"path": "/", "headers": {"x-middleware-subrequest": "middleware"}}
     failures = 0
     for version, expected in (("15.1.0", "block"), ("15.2.3", "allow"), ("99.0.0", "allow")):
-        failures += run(binary, upstream, [(f"version {version}", expected, attack)], framework, read_script(version))
+        failures += run(binary, upstream, [(f"version {version}", expected, attack)], layout, frameworks=True, setup=read_script(version))
     return failures, 3
 
 
-def main():
+def main(layout):
     binary = str(pathlib.Path(sys.argv[1]).resolve())
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -142,7 +163,7 @@ def main():
 
     general = load("tests/requests.yaml")
     cases = [("general", kind, case) for kind in ("block", "allow") for case in general[kind]]
-    failures, total = run(binary, upstream, cases), len(cases)
+    failures, total = run(binary, upstream, cases, layout), len(cases)
 
     for framework in load("manifest.yaml")["frameworks"]:
         cases = [
@@ -156,15 +177,23 @@ def main():
         # A playbook bans the visitor it stops, and every request here comes
         # from one address: the requests that must pass go first.
         cases.sort(key=lambda case: case[1] == "block")
-        failures += run(binary, upstream, cases, root / "rules")
+        failures += run(binary, upstream, cases, layout, frameworks=True)
         total += len(cases)
 
         extra = root / "rules" / framework / "tests.yaml"
         if extra.exists():
             checks = yaml.safe_load(extra.read_text(encoding="utf-8"))
             allowed = [(f"{framework} playbooks", "allow", case) for case in checks.get("allow", []) for _ in range(case.get("repeat", 1))]
-            failures += run(binary, upstream, allowed, root / "rules")
+            failures += run(binary, upstream, allowed, layout, frameworks=True)
             total += len(allowed)
+            for monitor in checks.get("monitor", []):
+                cases = [
+                    (monitor["rule"], "allow", step)
+                    for step in monitor["steps"]
+                    for _ in range(step.get("repeat", 1))
+                ]
+                failures += run(binary, upstream, cases, layout, frameworks=True, monitor=monitor)
+                total += len(cases) + 1
             # A playbook bans the visitor it stops, so each attack gets a fresh
             # engine. A case with `steps` sends them in order and judges the last.
             for case in checks.get("block", []):
@@ -174,10 +203,10 @@ def main():
                 ]
                 labelled = [(case.get("name", "setup"), "any", step) for step in steps[:-1]]
                 labelled.append((case.get("name", f"{framework} playbooks"), "block", steps[-1]))
-                failures += run(binary, upstream, labelled, root / "rules")
+                failures += run(binary, upstream, labelled, layout, frameworks=True)
                 total += 1
 
-    scoped_failures, scoped_total = scoped_by_version(binary, upstream, root / "rules")
+    scoped_failures, scoped_total = scoped_by_version(binary, upstream, layout)
     failures += scoped_failures
     total += scoped_total
 
@@ -186,4 +215,8 @@ def main():
     sys.exit(bool(failures))
 
 
-main()
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as directory:
+        layout = pathlib.Path(directory)
+        materialize(load("manifest.yaml"), layout)
+        main(layout)

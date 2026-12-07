@@ -8,7 +8,7 @@ permissions:
   contents: read
 env:
   # The engine the rules are tested with. Raise it together with engine changes.
-  ENGINE_REF: 23b51b94048a8b223b504655eb8c0f448dde55fb
+  ENGINE_REF: 894e3219cf870d41ed44fdeb4c46cac10a605b33
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -20,6 +20,7 @@ jobs:
           ref: ${{ env.ENGINE_REF }}
           path: engine
           persist-credentials: false
+          submodules: true
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
