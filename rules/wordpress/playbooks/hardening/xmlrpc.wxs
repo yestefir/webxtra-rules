@@ -1,0 +1,59 @@
+# WordPress: abuse of XML-RPC
+#
+# Not tied to an advisory. xmlrpc.php lets a client run many API calls in one
+# request, which turns a password guess into hundreds of guesses, and lets the
+# server be told to fetch an address of the caller's choosing.
+# Jetpack and the WordPress.com connection use their own signed calls, not the
+# methods below, so a connected site is not affected.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_xmlrpc {
+  title       "WordPress: XML-RPC credential guessing and pingback abuse"
+  description "Stops password guessing through system.multicall and repeated credential calls, and pingback requests used to reach other servers."
+  category    wordpress
+  severity    high
+  mode        block
+  key         ip
+  window      30m
+
+  # Many calls, each with a password, in one request.
+  stage multicall_login {
+    when method == "POST"
+         and path == "/xmlrpc.php"
+         and body ~ r"(?is)system\.multicall"
+         and body ~ r"(?is)wp\.getUsersBlogs|wp\.getUsers|wp\.getAuthors|metaWeblog\.|blogger\.getUsersBlogs|wp\.getOptions"
+    do score +50, tag "xmlrpc-multicall", log "XML-RPC multicall with credential methods", deny, block 24h
+  }
+
+  # One credential call per request, repeated: ordinary clients sign in once.
+  stage credential_calls {
+    when method == "POST"
+         and path == "/xmlrpc.php"
+         and body ~ r"(?is)<methodName>\s*(?:wp\.getUsersBlogs|wp\.getUsers|wp\.getAuthors|blogger\.getUsersBlogs|metaWeblog\.getRecentPosts|wp\.getOptions)\s*</methodName>"
+    times 12 in 10m
+    do score +40, tag "xmlrpc-credential-guessing", deny, block 6h
+  }
+
+  # A pingback asks the server to fetch a URL. Other blogs send them to you,
+  # but a caller sending several is using the site to reach someone else.
+  stage pingback {
+    when method == "POST"
+         and path == "/xmlrpc.php"
+         and body ~ r"(?is)pingback\.ping"
+    times 6 in 10m
+    do score +40, tag "xmlrpc-pingback-abuse", deny, block 6h
+  }
+
+  # Method listing is how a scanner finds out what the endpoint allows.
+  stage method_listing {
+    when method == "POST"
+         and path == "/xmlrpc.php"
+         and body ~ r"(?is)system\.listMethods"
+    do score +10, tag "xmlrpc-methods-listed"
+  }
+
+  escalate at 80 {
+    log "XML-RPC abuse reached the block threshold"
+    block 24h
+  }
+}

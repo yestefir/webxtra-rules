@@ -1,6 +1,6 @@
 # Layout of this repository. Raise `format` on any incompatible change.
 format: 1
-min_engine: "0.1.0-alpha.3"
+min_engine: "0.1.0-alpha.6"
 # Rules for every site. These go into the signed bundle.
 general:
   - rules/general/request.yaml
@@ -15,3 +15,4 @@ general:
 #                     checks that belong to no advisory
 frameworks:
   - nextjs
+  - wordpress

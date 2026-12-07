@@ -22,6 +22,11 @@ block:
 viewbox 0 0 640 480"}
   - {method: POST, path: /upload, headers: {content-type: text/plain}, body: 'filename="msl:/tmp/x.msl"'}
 allow:
+  # A WordPress site serves its own assets and plugin scripts to every visitor.
+  - {path: "/wp-content/themes/init-manga/assets/js/main.min.js?ver=1.2.3"}
+  - {path: /wp-content/plugins/litespeed-cache/guest.vary.php}
+  - {path: "/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"}
+  - {path: /wp-content/uploads/2026/05/cover.webp}
   - {path: /}
   - {path: "/search?q=select+a+plan+from+the+union"}
   - {path: "/search?q=drop+table+lamp"}

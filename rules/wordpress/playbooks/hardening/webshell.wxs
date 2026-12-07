@@ -1,0 +1,53 @@
+# WordPress: code executed from places that only hold data
+#
+# Not tied to an advisory. Uploads, the upgrade folder and the languages folder
+# hold images, archives and translations. A request for a PHP file there means
+# someone has already written code to the disk, usually through a vulnerable
+# plugin, and is now running it.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_webshell {
+  title       "WordPress: PHP requested from a data folder"
+  description "Refuses PHP files requested from uploads, upgrade and languages, where WordPress never serves code."
+  category    wordpress
+  severity    critical
+  mode        block
+  key         ip
+  window      24h
+
+  # `index.php` is the empty placeholder that WordPress and plugins drop into
+  # every folder; asking for it is harmless.
+  stage php_in_data_folder {
+    when path ~ r"(?i)^/wp-content/(?:uploads|upgrade|languages|blogs\.dir)/.*\.(?:php\d?|phtml|phar|pht|phps|inc)(?:/|$)"
+         and not path ~ r"(?i)/index\.php$"
+    do score +60, tag "webshell-request", log "PHP requested from a data folder", deny, block 24h
+  }
+
+  # The same, with the disguises a file filter lets through: a double
+  # extension, a trailing dot or space, or a PHP file named like an image.
+  stage disguised_php {
+    when path ~ r"(?i)^/wp-content/uploads/.*\.(?:php\d?|phtml|phar)\.(?:jpe?g|png|gif|webp|ico|txt|bmp)$"
+         or path ~ r"(?i)^/wp-content/uploads/.*\.(?:jpe?g|png|gif|webp|ico)\.(?:php\d?|phtml|phar)$"
+    do score +60, tag "double-extension", deny, block 24h
+  }
+
+  # Well-known dropper names, which no plugin ships.
+  stage known_dropper {
+    when path ~ r"(?i)^/wp-(?:content|includes|admin)/(?:.*/)?(?:wso|c99|r57|b374k|alfa|wp-vcd|wp-tmp|class\.wp-?tmp|0x|bypass)\d*\.php$"
+    do score +40, tag "known-dropper", deny, block 24h
+  }
+
+  # A shell is usually driven with a command in a parameter.
+  stage shell_command_parameter {
+    when path ~ r"(?i)^/wp-content/.*\.php$"
+         and query ~ r"(?i)(?:^|&)(?:cmd|exec|command|system|shell|passthru)=[^&]+"
+    do score +50, tag "shell-command", log "Command parameter sent to a PHP file under wp-content", deny, block 24h
+  }
+
+  stage shell_command_body {
+    when method == "POST"
+         and path ~ r"(?i)^/wp-content/.*\.php$"
+         and body ~ r"(?i)(?:^|&)(?:cmd|exec|command|system|shell|passthru)=[^&]+"
+    do score +50, tag "shell-command", deny, block 24h
+  }
+}

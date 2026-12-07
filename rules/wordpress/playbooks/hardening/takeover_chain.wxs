@@ -1,0 +1,81 @@
+# WordPress: from looking around to owning the site
+#
+# Not tied to an advisory. Most WordPress compromises follow one script:
+#
+#   scout -> credential_burst -> code_edit / plugin_upload / new_admin
+#
+# The attacker lists the accounts and plugins, guesses a password until one
+# works, then uses the admin area to run code: edit a theme or plugin file,
+# upload a plugin, or add an administrator to come back later. Each of the last
+# three is something a real administrator also does, so they are refused only for
+# a visitor who has just guessed passwords at the login form. Whoever completes
+# the chain is banned.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_takeover_chain {
+  title       "WordPress: account guessing followed by code or account changes"
+  description "Follows a visitor from enumeration through password guessing to the admin actions that give control of the site."
+  category    wordpress
+  severity    critical
+  mode        block
+  key         ip
+  window      6h
+
+  # 1. Looking for accounts and plugins. One request is enough to note it.
+  stage scout {
+    when method == "GET"
+         and (query ~ r"(?:^|&)author=\d+"
+              or path startswith "/wp-json/wp/v2/users"
+              or path ~ r"(?i)^/wp-content/(?:plugins|themes)/[^/]+/(?:readme|changelog)\.(?:txt|md)$")
+         and not header("cookie") contains "wordpress_logged_in"
+    do score +20, tag "scouted"
+  }
+
+  # 2. A burst of password attempts, at the form or over XML-RPC. Ten in ten
+  #    minutes is more than anyone mistyping a password sends.
+  stage credential_burst {
+    when method == "POST"
+         and (path == "/wp-login.php"
+              or (path == "/xmlrpc.php" and body ~ r"(?is)wp\.getUsersBlogs|wp\.getUsers|metaWeblog\.|blogger\.getUsersBlogs"))
+         and not query contains "action=lostpassword"
+    times 10 in 10m
+    do score +40, tag "password-burst"
+  }
+
+  # 3a. Writing PHP into a theme or plugin file from the built-in editor.
+  stage code_edit {
+    after credential_burst within 6h
+    when method == "POST"
+         and (path == "/wp-admin/theme-editor.php" or path == "/wp-admin/plugin-editor.php")
+         and body ~ r"(?is)(?:eval|assert|system|passthru|shell_exec|exec|popen|proc_open)\s*\(|base64_decode\s*\(|\$_(?:GET|POST|REQUEST|COOKIE)\s*\["
+    do score +60, tag "code-edit", log "PHP written through the editor after password guessing", deny, block 24h
+  }
+
+  # 3b. Uploading a plugin or theme archive: code that WordPress then runs.
+  stage plugin_upload {
+    after credential_burst within 6h
+    when method == "POST"
+         and (path == "/wp-admin/update.php"
+              or path == "/wp-admin/plugin-install.php"
+              or path == "/wp-admin/theme-install.php")
+         and (query contains "action=upload-plugin"
+              or query contains "action=upload-theme"
+              or content_type contains "multipart/form-data")
+    do score +50, tag "plugin-upload", log "Plugin or theme upload after password guessing", deny
+  }
+
+  # 3c. Creating an administrator, so that changing the password is not enough.
+  stage new_admin {
+    after credential_burst within 6h
+    when method == "POST"
+         and ((path == "/wp-admin/user-new.php" and body ~ r"(?i)(?:^|&)role=administrator")
+              or (path startswith "/wp-json/wp/v2/users" and body ~ r#"(?i)"roles"\s*:\s*\[\s*"administrator""#))
+    do score +60, tag "new-admin", log "Administrator created after password guessing", deny, block 24h
+  }
+
+  # Scouting, guessing and one admin action together.
+  escalate at 100 {
+    log "WordPress takeover chain completed"
+    block 24h
+  }
+}

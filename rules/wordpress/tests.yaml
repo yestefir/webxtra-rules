@@ -1,0 +1,65 @@
+# Replayed by scripts/test_engine.py against the engine, with the WordPress
+# playbooks loaded. `allow` requests share one engine. Each `block` case gets its
+# own: `steps` are sent in order (`repeat` repeats one) and the last must be
+# refused. Examples are the smallest harmless request that shows what matches.
+allow:
+  - {path: /}
+  - {path: /wp-login.php}
+  - {path: /wp-admin/}
+  - {path: "/wp-admin/admin-ajax.php?action=heartbeat"}
+  - {method: POST, path: /wp-admin/admin-ajax.php, headers: {content-type: application/x-www-form-urlencoded}, body: "action=heartbeat"}
+  - {path: "/wp-content/themes/twentytwentyfive/style.css?ver=1.0"}
+  - {path: /wp-content/plugins/litespeed-cache/guest.vary.php}
+  - {path: /wp-content/uploads/2026/05/cover.webp}
+  - {path: /wp-content/uploads/index.php}
+  - {path: /wp-json/wp/v2/posts}
+  - {path: /wp-json/wp/v2/users/me, headers: {cookie: wordpress_logged_in_x=1}}
+  - {method: POST, path: /xmlrpc.php, headers: {content-type: text/xml}, body: "<methodCall><methodName>demo.sayHello</methodName></methodCall>"}
+  # Someone who mistypes a password a few times.
+  - {method: POST, path: /wp-login.php, headers: {content-type: application/x-www-form-urlencoded}, body: "log=a&pwd=b", repeat: 4}
+  # Behavior the expected-behavior playbook scores but never refuses.
+  - {path: /wp-admin/options-general.php, repeat: 5}
+  - {path: /wp-admin/options-general.php, headers: {cookie: wordpress_logged_in_x=1}}
+  - {method: POST, path: /wp-json/contact-form-7/v1/contact-forms/1/feedback, headers: {content-type: application/x-www-form-urlencoded}, body: "a=b"}
+  - {method: POST, path: /wp-comments-post.php, headers: {content-type: application/x-www-form-urlencoded}, body: "comment=hello&author=a"}
+block:
+  - name: wp-config backup copy
+    path: /wp-config.php.bak
+  - name: debug log
+    path: /wp-content/debug.log
+  - name: backup archive in uploads
+    path: /wp-content/uploads/site-backup.zip
+  - name: installer
+    method: POST
+    path: /wp-admin/install.php?step=2
+  - name: PHP in uploads
+    path: /wp-content/uploads/2026/05/shell.php
+  - name: double extension
+    path: /wp-content/uploads/2026/05/avatar.jpg.php
+  - name: known dropper
+    path: /wp-content/plugins/x/wso.php
+  - name: command parameter on a plugin file
+    path: /wp-content/plugins/x/a.php?cmd=id
+  - name: xmlrpc multicall with passwords
+    method: POST
+    path: /xmlrpc.php
+    headers: {content-type: text/xml}
+    body: "<methodCall><methodName>system.multicall</methodName><params>wp.getUsersBlogs</params></methodCall>"
+  - name: xmlrpc credential calls repeated
+    steps:
+      - {method: POST, path: /xmlrpc.php, headers: {content-type: text/xml}, body: "<methodCall><methodName>wp.getUsersBlogs</methodName></methodCall>", repeat: 13}
+  - name: login form guessing
+    steps:
+      - {method: POST, path: /wp-login.php, headers: {content-type: application/x-www-form-urlencoded}, body: "log=a&pwd=b", repeat: 13}
+  - name: password reset sweep
+    steps:
+      - {method: POST, path: "/wp-login.php?action=lostpassword", headers: {content-type: application/x-www-form-urlencoded}, body: "user_login=a", repeat: 9}
+  - name: takeover - guess then edit a theme file
+    steps:
+      - {path: "/?author=1"}
+      - {method: POST, path: /wp-login.php, headers: {content-type: application/x-www-form-urlencoded}, body: "log=a&pwd=b", repeat: 10}
+      - {method: POST, path: /wp-admin/theme-editor.php, headers: {content-type: application/x-www-form-urlencoded}, body: "newcontent=eval($_POST[x]);"}
+  - name: takeover - guess then add an administrator
+    steps:
+      - {method: POST, path: /wp-login.php, headers: {content-type: application/x-www-form-urlencoded}, body: "log=a&pwd=b", repeat: 10}
+      - {method: POST, path: /wp-admin/user-new.php, headers: {content-type: application/x-www-form-urlencoded}, body: "user_login=x&role=administrator"}

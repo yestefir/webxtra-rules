@@ -326,9 +326,9 @@ patterns:
   - name: recon-admin-probe
     category: reconnaissance
     severity: medium
-    description: Detects probes for common administration, debugging, API documentation, or secret paths.
+    description: Detects probes for common administration, debugging, API documentation, or secret paths. WordPress paths (wp-admin, wp-content, xmlrpc.php) are handled by the playbooks in rules/wordpress, so a site's own assets are not reported.
     targets: [path]
-    pattern: '(?i)/(wp-admin|wp-content|wp-includes|phpmyadmin|admin\.php|xmlrpc\.php|eval-stdin\.php|actuator|swagger-ui|api-docs|openapi\.json|server-status|server-info|\.aws/|\.ssh/|id_rsa|docker\.sock)\b'
+    pattern: '(?i)/(phpmyadmin|admin\.php|eval-stdin\.php|actuator|swagger-ui|api-docs|openapi\.json|server-status|server-info|\.aws/|\.ssh/|id_rsa|docker\.sock)\b'
   - name: recon-honeypot
     category: reconnaissance
     severity: high

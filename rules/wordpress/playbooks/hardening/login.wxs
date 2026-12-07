@@ -1,0 +1,47 @@
+# WordPress: password guessing against the login form
+#
+# Not tied to an advisory. The form accepts any number of attempts; the limit
+# has to come from outside. A person who mistypes a password sends a handful of
+# requests; a tool sends dozens a minute.
+# This file describes what to look for. It contains no exploit.
+
+playbook wordpress_login {
+  title       "WordPress: login form password guessing"
+  description "Blocks addresses that send many login submissions in a short time."
+  category    wordpress
+  severity    high
+  mode        block
+  key         ip
+  window      1h
+
+  # Counted per submission, not per page view.
+  stage attempts {
+    when method == "POST"
+         and path == "/wp-login.php"
+         and not query contains "action=lostpassword"
+         and not query contains "action=postpass"
+         and not query contains "action=logout"
+    times 12 in 5m
+    do score +40, tag "login-guessing", log "Many WordPress login submissions", deny, block 1h
+  }
+
+  # A slow guesser stays under the limit above; a long run does not.
+  stage slow_attempts {
+    when method == "POST"
+         and path == "/wp-login.php"
+         and not query contains "action=lostpassword"
+         and not query contains "action=postpass"
+         and not query contains "action=logout"
+    times 40 in 1h
+    do score +40, tag "slow-login-guessing", deny, block 12h
+  }
+
+  # Password reset requests for many accounts: a way to find which names exist.
+  stage reset_sweep {
+    when method == "POST"
+         and path == "/wp-login.php"
+         and query contains "action=lostpassword"
+    times 8 in 10m
+    do score +30, tag "reset-sweep", deny, block 1h
+  }
+}

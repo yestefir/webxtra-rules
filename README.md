@@ -17,7 +17,10 @@ Detection rules and vulnerability data for
 | `rules/<framework>/playbooks/<id>/*.wxs` | Attack playbooks: an attack described as ordered stages, followed per visitor (see the engine's `docs/playbooks.md`). One folder per CVE, or per GHSA id when there is no CVE; `hardening/` holds checks tied to no advisory. Loaded by the engine through `frameworks_dir`; the signed bundle carries it too | By hand |
 | `manifest.yaml` | Format version, general files and frameworks | By hand |
 
-Frameworks so far: `nextjs`. To add one, name it under `frameworks` in the
+Frameworks so far: `nextjs` and `wordpress`. WordPress core has no published advisories, so its folder
+holds attack-chain playbooks only (sensitive files, web shells, XML-RPC and login abuse, enumeration, and a
+chain that follows password guessing into admin actions) and a `tests.yaml` that `scripts/test_engine.py` replays.
+To add one, name it under `frameworks` in the
 manifest, write its `info/info.yml`, run the sync script and write its
 `protections.yaml`. The signed
 bundle carries the general rules and, for each framework, `info.yml`, `advisories.json`
