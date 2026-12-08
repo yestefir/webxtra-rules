@@ -3,8 +3,9 @@
 Detection rules and vulnerability data for
 [Webxtra WAF](https://github.com/yestefir/webxtra).
 
-> **Status: draft.** The engine installs releases only when asked
-> (`waf --update-rules`); nothing is fetched automatically.
+> **Status: draft.** By default, install updates with `waf --update-rules`.
+> Engines that support `rule_updates` can be configured to check for updates
+> or install them automatically.
 
 ## Contents
 
