@@ -8,7 +8,7 @@ permissions:
   contents: read
 env:
   # The engine the rules are tested with. Raise it together with engine changes.
-  ENGINE_REF: 894e3219cf870d41ed44fdeb4c46cac10a605b33
+  ENGINE_REF: 2cd8283111b0aaca33b3964bf7a04f9692071e17
 jobs:
   validate:
     runs-on: ubuntu-latest

@@ -59,7 +59,9 @@ CI builds the engine and replays `tests/requests.yaml` and the examples in each
 python scripts/test_engine.py path/to/waf
 ```
 
-Response rules are only compiled, not exercised.
+The test server also sends harmless responses containing fabricated secrets or
+error messages and checks that the WAF withholds them. Run just those checks
+with `python scripts/test_engine.py path/to/waf --responses-only`.
 
 ## Releasing
 

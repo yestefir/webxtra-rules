@@ -1,4 +1,5 @@
-"""Replay the example requests against a built engine: test_engine.py <waf binary>."""
+"""Check the rule bundle against a built engine."""
+import argparse
 import http.client
 import http.server
 import json
@@ -16,6 +17,17 @@ from rule_sources import materialize
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
+RESPONSE_FIXTURES = {
+    "/response/healthy": (b"Service is operating normally", {}),
+    "/response/database-error": (b"SQLSTATE[00000] example test message", {}),
+    "/response/stack-trace": (b"Traceback (most recent call last)", {}),
+    "/response/env-secret": (b"DB_PASSWORD=fixture-only-value", {}),
+    "/response/key": (b"-----BEGIN OPENSSH PRIVATE KEY-----\nNotARealPrivateKey", {}),
+    "/response/cloud-setting": (b"ok", {"X-Fixture": "AWS_SESSION_TOKEN=fixture-only-value"}),
+    "/response/cloud-credential": (b"AKIA0000000000000000", {}),
+    "/response/stripe-secret": (b"sk_live_00000000000000000000", {}),
+}
+
 
 def load(path):
     return yaml.safe_load((root / path).read_text(encoding="utf-8"))
@@ -27,8 +39,10 @@ class Upstream(http.server.BaseHTTPRequestHandler):
         # /_next/static/chunks/v-<version>.js stands for the client script that
         # announces the Next.js version.
         match = re.fullmatch(r"/_next/static/chunks/v-([0-9.]+)\.js", self.path)
-        body = b"ok"
+        body, headers = RESPONSE_FIXTURES.get(self.path, (b"ok", {}))
         self.send_response(200)
+        for name, value in headers.items():
+            self.send_header(name, value)
         if match:
             body = b'var a=1;window.next={version:"' + match.group(1).encode() + b'",appDir:!0},b()'
             self.send_header("content-type", "application/javascript")
@@ -48,7 +62,7 @@ def free_port():
         return s.getsockname()[1]
 
 
-def send(port, case):
+def send(port, case, inspect_response=False):
     """Return the response status, or the error name."""
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
     headers = {"host": "waf.test", "user-agent": "Mozilla/5.0", **case.get("headers", {})}
@@ -66,7 +80,10 @@ def send(port, case):
                 return connection.getresponse().status
             body = b"a" * size
         connection.request(case.get("method", "GET"), case["path"], body=body, headers=headers)
-        return connection.getresponse().status
+        response = connection.getresponse()
+        if inspect_response:
+            return response.status, response.getheader("X-WAF-Response-Blocked"), response.read(), response.getheader("X-Fixture")
+        return response.status
     except OSError as error:
         return type(error).__name__
     finally:
@@ -107,6 +124,18 @@ def run(binary, upstream_port, cases, layout, frameworks=False, setup=None, moni
             if setup:
                 setup(port)
             for label, expected, case in cases:
+                if expected == "response":
+                    status = send(port, case, inspect_response=True)
+                    body, headers = RESPONSE_FIXTURES[case["path"]]
+                    if case["path"] == "/response/healthy":
+                        passed = status == (200, None, body, None)
+                    else:
+                        passed = (isinstance(status, tuple) and status[:2] == (500, "1")
+                                  and status[3] is None and (bool(headers) or body not in status[2]))
+                    if not passed:
+                        failures += 1
+                        print(f"FAIL {label}: returned the wrong status, headers or body")
+                    continue
                 status = send(port, case)
                 blocked = status in (403, 413)
                 if (expected == "block" and not blocked) or (expected == "allow" and status != 200):
@@ -155,15 +184,22 @@ def scoped_by_version(binary, upstream, layout):
     return failures, 3
 
 
-def main(layout):
-    binary = str(pathlib.Path(sys.argv[1]).resolve())
+def main(layout, binary, responses_only):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     upstream = server.server_address[1]
 
+    responses = [(path, "response", {"path": path}) for path in RESPONSE_FIXTURES]
+    failures, total = run(binary, upstream, responses, layout), len(responses)
+    if responses_only:
+        server.shutdown()
+        print(f"{total - failures}/{total} responses behaved as expected")
+        sys.exit(bool(failures))
+
     general = load("tests/requests.yaml")
     cases = [("general", kind, case) for kind in ("block", "allow") for case in general[kind]]
-    failures, total = run(binary, upstream, cases, layout), len(cases)
+    failures += run(binary, upstream, cases, layout)
+    total += len(cases)
 
     for framework in load("manifest.yaml")["frameworks"]:
         cases = [
@@ -216,7 +252,11 @@ def main(layout):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("waf", type=pathlib.Path)
+    parser.add_argument("--responses-only", action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         layout = pathlib.Path(directory)
         materialize(load("manifest.yaml"), layout)
-        main(layout)
+        main(layout, str(args.waf.resolve()), args.responses_only)
